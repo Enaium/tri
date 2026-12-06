@@ -54,6 +54,7 @@ class TriTypeScriptGeneratorTest {
                 properties = listOf(
                     TriPropertySchema("id", "string"),
                     TriPropertySchema("nickname", "string | null"),
+                    TriPropertySchema("alias", "string", optional = true),
                 ),
             ),
             TriTypeSchema(
@@ -97,6 +98,7 @@ class TriTypeScriptGeneratorTest {
 
         assertContains(output, "export interface User {")
         assertContains(output, "nickname: string | null;")
+        assertContains(output, "alias?: string;")
         assertContains(output, """export type Role = "ADMIN" | "USER";""")
         assertContains(output, "export interface Page<T> {")
         assertContains(output, "find(id: string, includePosts: boolean | null): Promise<User>;")
@@ -110,6 +112,33 @@ class TriTypeScriptGeneratorTest {
         assertContains(output, """  | ({ kind: "alert" } & (Event_Alert));""")
         assertContains(output, "export type Outcome<T> =")
         assertContains(output, """  | ({ "type": "ok" } & (Outcome_Ok<T>));""")
+    }
+
+    @Test
+    fun usesRpcPrefixAndOptionalParameters() {
+        val output = TriTypeScriptGenerator.generate(
+            TriSchema(
+                apis = listOf(
+                    TriApiSchema(
+                        name = "FsApi",
+                        client = "fs",
+                        rpcPrefix = "plugin.fs",
+                        methods = listOf(
+                            TriMethodSchema(
+                                name = "info",
+                                params = listOf(
+                                    TriParamSchema("path", "string"),
+                                    TriParamSchema("root", "string | null", optional = true),
+                                ),
+                                returnType = "FsEntry",
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        assertContains(output, "info(path: string, root?: string | null): Promise<FsEntry>;")
+        assertContains(output, "runtime().invoke<FsEntry>(\"plugin.fs.info\", [path, root]);")
     }
 
     @Test

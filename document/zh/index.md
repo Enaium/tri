@@ -1,0 +1,25 @@
+---
+layout: home
+
+hero:
+  name: Tri
+  text: Kotlin Multiplatform WebView 应用框架
+  tagline: 原生 Kotlin 能力、任意 Web 前端、统一的类型安全 RPC 桥接。
+  actions:
+    - theme: brand
+      text: 快速开始
+      link: /zh/guide/getting-started
+    - theme: alt
+      text: GitHub
+      link: https://github.com/Enaium/tri
+
+features:
+  - title: 一套 Kotlin API
+    details: 在桌面、Android 和 iOS 之间共享业务逻辑与原生能力。
+  - title: 任意前端
+    details: 从嵌入资源中加载 Vue、React、Svelte 或纯 HTML。
+  - title: 类型安全 RPC
+    details: 声明 @TriApi 接口，由 KSP 生成 Kotlin 适配器与 TypeScript 客户端。
+  - title: 原生文件与对话框
+    details: 使用基于 FileKit 的 fs 插件和基于 Klip 的 clipboard 插件。
+---

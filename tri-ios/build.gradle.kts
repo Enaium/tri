@@ -11,7 +11,7 @@ kotlin {
 
     sourceSets {
         iosMain.dependencies {
-            api(project(":tri-core"))
+            api(projects.triCore)
         }
     }
 }

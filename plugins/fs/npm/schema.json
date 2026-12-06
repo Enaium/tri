@@ -1,0 +1,732 @@
+{
+    "version": 1,
+    "apis": [
+        {
+            "name": "FsApi",
+            "client": "fs",
+            "rpcPrefix": "plugin.fs",
+            "methods": [
+                {
+                    "name": "atomicMove",
+                    "params": [
+                        {
+                            "name": "source",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "destination",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "overwrite",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "sourceRoot",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "destinationRoot",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                },
+                {
+                    "name": "copyRecursively",
+                    "params": [
+                        {
+                            "name": "source",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "destination",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "overwrite",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "sourceRoot",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "destinationRoot",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                },
+                {
+                    "name": "copyTo",
+                    "params": [
+                        {
+                            "name": "source",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "destination",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "overwrite",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "sourceRoot",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "destinationRoot",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                },
+                {
+                    "name": "createDirectories",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "mustCreate",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                },
+                {
+                    "name": "createFile",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "overwrite",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                },
+                {
+                    "name": "createdAt",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "number | null"
+                },
+                {
+                    "name": "delete",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "mustExist",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "recursively",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "exists",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "info",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "FsEntry"
+                },
+                {
+                    "name": "isDirectory",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "isRegularFile",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "lastModified",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "number | null"
+                },
+                {
+                    "name": "list",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "FsEntry[]"
+                },
+                {
+                    "name": "mimeType",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "string | null"
+                },
+                {
+                    "name": "name",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "string"
+                },
+                {
+                    "name": "openDirectoryPicker",
+                    "params": [
+                        {
+                            "name": "initialPath",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "initialRoot",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "title",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "FsRootInfo | null"
+                },
+                {
+                    "name": "openFilePicker",
+                    "params": [
+                        {
+                            "name": "type",
+                            "type": "FsFileType | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "extensions",
+                            "type": "string[] | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "mode",
+                            "type": "FsFilePickerMode | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "maxItems",
+                            "type": "number | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "initialPath",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "initialRoot",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "title",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "FsPickedFile[]"
+                },
+                {
+                    "name": "openFileSaver",
+                    "params": [
+                        {
+                            "name": "suggestedName",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "defaultExtension",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "allowedExtensions",
+                            "type": "string[] | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "initialPath",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "initialRoot",
+                            "type": "string | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "title",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "FsPickedFile | null"
+                },
+                {
+                    "name": "readBytes",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "number[]"
+                },
+                {
+                    "name": "readString",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "string"
+                },
+                {
+                    "name": "releaseRoot",
+                    "params": [
+                        {
+                            "name": "root",
+                            "type": "string",
+                            "optional": false
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "roots",
+                    "params": [],
+                    "returnType": "FsRootInfo[]"
+                },
+                {
+                    "name": "size",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "number"
+                },
+                {
+                    "name": "sizeRecursively",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "number"
+                },
+                {
+                    "name": "truncate",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "length",
+                            "type": "number",
+                            "optional": false
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                },
+                {
+                    "name": "walk",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "maxDepth",
+                            "type": "number | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "FsEntry[]"
+                },
+                {
+                    "name": "writeBytes",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "bytes",
+                            "type": "number[]",
+                            "optional": false
+                        },
+                        {
+                            "name": "append",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "create",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                },
+                {
+                    "name": "writeString",
+                    "params": [
+                        {
+                            "name": "path",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "string",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "append",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "create",
+                            "type": "boolean | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "root",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "void"
+                }
+            ]
+        }
+    ],
+    "types": [
+        {
+            "kotlinName": "cn.enaium.tri.plugin.fs.FsEntry",
+            "name": "FsEntry",
+            "kind": "interface",
+            "typeParameters": [],
+            "values": [],
+            "properties": [
+                {
+                    "name": "path",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "name",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "directory",
+                    "type": "boolean",
+                    "optional": false
+                },
+                {
+                    "name": "size",
+                    "type": "number",
+                    "optional": false
+                },
+                {
+                    "name": "mimeType",
+                    "type": "string | null",
+                    "optional": false
+                },
+                {
+                    "name": "lastModified",
+                    "type": "number | null",
+                    "optional": false
+                },
+                {
+                    "name": "createdAt",
+                    "type": "number | null",
+                    "optional": false
+                }
+            ],
+            "discriminator": null,
+            "variants": []
+        },
+        {
+            "kotlinName": "cn.enaium.tri.plugin.fs.FsFilePickerMode",
+            "name": "FsFilePickerMode",
+            "kind": "enum",
+            "typeParameters": [],
+            "values": [
+                "SINGLE",
+                "MULTIPLE"
+            ],
+            "properties": [],
+            "discriminator": null,
+            "variants": []
+        },
+        {
+            "kotlinName": "cn.enaium.tri.plugin.fs.FsFileType",
+            "name": "FsFileType",
+            "kind": "enum",
+            "typeParameters": [],
+            "values": [
+                "FILE",
+                "IMAGE",
+                "VIDEO",
+                "IMAGE_AND_VIDEO"
+            ],
+            "properties": [],
+            "discriminator": null,
+            "variants": []
+        },
+        {
+            "kotlinName": "cn.enaium.tri.plugin.fs.FsPickedFile",
+            "name": "FsPickedFile",
+            "kind": "interface",
+            "typeParameters": [],
+            "values": [],
+            "properties": [
+                {
+                    "name": "root",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "path",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "name",
+                    "type": "string",
+                    "optional": false
+                }
+            ],
+            "discriminator": null,
+            "variants": []
+        },
+        {
+            "kotlinName": "cn.enaium.tri.plugin.fs.FsRootInfo",
+            "name": "FsRootInfo",
+            "kind": "interface",
+            "typeParameters": [],
+            "values": [],
+            "properties": [
+                {
+                    "name": "id",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "name",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "path",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "kind",
+                    "type": "string",
+                    "optional": false
+                }
+            ],
+            "discriminator": null,
+            "variants": []
+        }
+    ]
+}

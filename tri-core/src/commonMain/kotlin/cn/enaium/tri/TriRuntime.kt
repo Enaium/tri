@@ -24,6 +24,7 @@ package cn.enaium.tri
 
 import cn.enaium.tri.event.TriEventBus
 import cn.enaium.tri.json.TriJson
+import cn.enaium.tri.plugin.TriPluginManager
 import cn.enaium.tri.resource.TriResourceManager
 import cn.enaium.tri.resource.TriResourceProvider
 import cn.enaium.tri.rpc.TriRpcRouter
@@ -59,9 +60,20 @@ public class TriRuntime(
     public val rpc: TriRpcRouter = TriRpcRouter()
     public val events: TriEventBus = TriEventBus(this.scope)
 
+    /** Optional runtime extensions installed by the application. */
+    public val plugins: TriPluginManager = TriPluginManager(this)
+
     private val readyState = MutableStateFlow(false)
     /** Becomes true once the JavaScript bootstrap has completed the handshake. */
     public val ready: StateFlow<Boolean> = readyState.asStateFlow()
+
+    /**
+     * Optional platform host supplied by the platform adapter (for example, an Android Activity).
+     *
+     * Plugins that need a native host can read this lazily. It is intentionally typed as [Any] so
+     * tri-core stays platform-independent.
+     */
+    public var platformContext: Any? = null
 
     private var bridge: TriBridge? = null
     private var closed = false
@@ -100,6 +112,7 @@ public class TriRuntime(
     override fun close() {
         if (closed) return
         closed = true
+        plugins.close()
         bridge?.close()
         bridge = null
         readyState.value = false

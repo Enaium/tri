@@ -48,7 +48,9 @@ The framework unifies only the parts that must be consistent across platforms:
 - **Build integration:** KSP generates Kotlin adapters; the Gradle plugin generates TypeScript,
   builds the frontend, and wires `cn.enaium.embedresource`.
 
-The current version is `0.1.0`.
+The current framework version is `0.1.0`. Plugin artifacts and their npm packages use independent
+`fs-plugin` and `clipboard-plugin` versions from `gradle/libs.versions.toml`; do not reuse the root
+project version for plugin publication.
 
 ### Architecture
 
@@ -118,10 +120,172 @@ an asset catalog. The Gradle plugin must not fake them at runtime.
 | `tri-ios` | `WKURLSchemeHandler` + `WKScriptMessageHandler`, `TriIosWebView` |
 | `tri-codegen` | Schema model, merge logic, TypeScript generator |
 | `tri-ksp` | Scans `@TriApi`, generates Kotlin adapters and schema |
-| `tri-gradle-plugin` | Merges schema, builds frontend, generates TypeScript, coordinates embedding |
+| `tri-gradle-plugin` | Merges schema, builds frontend, generates TypeScript, coordinates embedding, and packs plugin npm clients |
+| `plugins/fs` | FileKit-backed storage, metadata, FileKit-style operations, and file/directory dialogs |
+| `plugins/clipboard` | Plain-text system clipboard plugin |
+| `document` | VitePress 2 documentation site, English default with Chinese under `/zh/` |
+
+Bundled plugin artifacts are `cn.enaium.tri:tri-plugin-fs` and
+`cn.enaium.tri:tri-plugin-clipboard`. The plugin-packaging plugin is declared once as
+`tri-plugin` in the root `libs.versions.toml`, so plugin modules use
+`alias(libs.plugins.tri.plugin)`.
 
 The root build includes `examples` as a composite build. Examples keep their own settings and
 plugin/dependency catalog so that the framework and example builds remain independent.
+
+### Plugins
+
+Plugin projects apply the plugin-packaging plugin shipped by `tri-gradle-plugin`:
+
+```kotlin
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    alias(libs.plugins.ksp)
+    alias(libs.plugins.tri.plugin)
+}
+```
+
+It registers `syncPluginSchema`, `generatePluginNpm`, `npmBuild`, and `npmPackage`; plugin
+projects no longer repeat the npm task blocks. Defaults expect a `npm/` package next to the
+project and the JVM KSP schema at
+`build/generated/ksp/jvm/jvmMain/resources/META-INF/tri/schema.json`. Override `npmDirectory`,
+`kspSchema`, or `npmExecutable` through the `triPluginNpm { }` extension when a plugin uses a
+different layout. The root `buildSrc` loads this plugin from
+`tri-gradle-plugin/src/npmPlugin/kotlin` so local builds do not need a Maven bootstrap; the
+published `tri-gradle-plugin` contains the same plugin descriptor. TypeScript generation is a
+Kotlin Gradle task; it reads the KSP schema and package metadata and rejects a `package.json`
+version mismatch.
+
+Runtime extensions implement `TriPlugin` and are installed on `TriRuntime.plugins`:
+
+```kotlin
+runtime.plugins.install(FileSystemPlugin())
+```
+
+`TriPluginContext` owns the plugin lifecycle. Methods registered through `rpc` are prefixed with
+`plugin.<plugin-id>.`; events use the same prefix. Closing the returned handle unregisters every
+method and cancels every subscription. Plugin IDs are unique per runtime and must match
+`[a-z0-9][a-z0-9-]*`.
+
+Bundled plugins declare a public API interface annotated with `@TriApi`; KSP generates the RPC
+adapter exactly as it does for application APIs:
+
+```kotlin
+@TriApi(name = "fs", rpcPrefix = "plugin.fs")
+public interface FsApi {
+    public suspend fun roots(): List<FsRootInfo>
+    public suspend fun readString(path: String, root: String? = null): String
+}
+```
+
+The plugin implementation implements that interface and registers the generated adapter through
+its platform-specific `registerFsApi`/`registerClipboardApi` helper. `rpcPrefix` supplies the full
+method namespace, so adapter-generated methods remain `plugin.<id>.*` even though they bypass
+`TriPluginContext.rpc`.
+
+```kotlin
+public object ExamplePlugin : TriPlugin {
+    override val id: String = "example"
+
+    override fun install(context: TriPluginContext) {
+        context.rpc("ping") { JsonPrimitive("pong") }
+        context.emit("started")
+    }
+}
+```
+
+`plugins/fs` is backed by FileKit Core and FileKit Dialogs. It exposes two built-in
+roots, `files` and `cache`, plus picker results as opaque `picked-*` roots. Paths are relative
+POSIX paths and traversal outside a root is rejected. File operations, picker names, and picker
+parameters mirror FileKit; `FsFileType` and `FsFilePickerMode` are serializable enum replacements
+for FileKit's sealed picker types.
+
+Every path method accepts an optional `root` argument at the end. It defaults to `files`, or to
+`cache` when the plugin is constructed with `FileSystemArea.CACHE`. `openDirectoryPicker`,
+`openFilePicker`, and `openFileSaver` register picked locations; call `releaseRoot` when finished.
+
+| RPC method | Arguments | Result |
+| --- | --- | --- |
+| `plugin.fs.roots` | none | registered roots |
+| `plugin.fs.releaseRoot` | `root` | boolean |
+| `plugin.fs.openFilePicker` | `type?`, `extensions?`, `mode?`, `maxItems?`, `initialPath?`, `initialRoot?`, `title?` | picked files |
+| `plugin.fs.openDirectoryPicker` | `initialPath?`, `initialRoot?`, `title?` | picked root, or null |
+| `plugin.fs.openFileSaver` | `suggestedName`, `defaultExtension?`, `allowedExtensions?`, `initialPath?`, `initialRoot?`, `title?` | picked file, or null |
+| `plugin.fs.info` | `path`, `root?` | metadata |
+| `plugin.fs.exists` | `path`, `root?` | boolean |
+| `plugin.fs.isDirectory` / `isRegularFile` | `path`, `root?` | boolean |
+| `plugin.fs.size` / `sizeRecursively` | `path`, `root?` | bytes |
+| `plugin.fs.name` / `mimeType` / `lastModified` / `createdAt` | `path`, `root?` | FileKit metadata |
+| `plugin.fs.list` | `path`, `root?` | direct children |
+| `plugin.fs.walk` | `path`, `maxDepth?`, `root?` | descendants |
+| `plugin.fs.readString` / `readBytes` | `path`, `root?` | text or byte array |
+| `plugin.fs.writeString` / `writeBytes` | `path`, `contents`, `append?`, `create?`, `root?` | null |
+| `plugin.fs.createDirectories` | `path`, `mustCreate?`, `root?` | null |
+| `plugin.fs.createFile` | `path`, `overwrite?`, `root?` | null |
+| `plugin.fs.delete` | `path`, `mustExist?`, `recursively?`, `root?` | boolean |
+| `plugin.fs.copyTo` / `copyRecursively` | `source`, `destination`, `overwrite?`, `sourceRoot?`, `destinationRoot?` | null |
+| `plugin.fs.atomicMove` | `source`, `destination`, `overwrite?`, `sourceRoot?`, `destinationRoot?` | null |
+| `plugin.fs.truncate` | `path`, `length`, `root?` | null |
+
+FileKit is initialized with `runtime.config.appId` on JVM, Linux native, and MinGW native. Android
+uses FileKit's App Startup core initialization; iOS and macOS need no initialization. Dialogs
+require a `ComponentActivity` on Android; `TriAndroidActivity` extends `ComponentActivity` and
+publishes itself through `TriRuntime.platformContext`. The fs plugin targets `jvm`, Android,
+`macosArm64`, `linuxX64`, `linuxArm64`, `mingwX64`, `iosArm64`, and `iosSimulatorArm64`. It does
+not publish `iosX64` because FileKit does not publish that target, and it cannot publish
+`macosX64` because FileKit 0.17.1 has no macOS x64 artifact. Picker titles and initial directories
+are platform-dependent; Android ignores dialog titles. File pickers/savers register the selected
+file's parent directory as a picked root.
+
+`plugins/clipboard` exposes plain-text system clipboard RPC:
+
+| RPC method | Arguments | Result |
+| --- | --- | --- |
+| `plugin.clipboard.readText` | none | string or null |
+| `plugin.clipboard.writeText` | `text` | null |
+| `plugin.clipboard.hasText` | none | boolean |
+
+It uses Klip. The clipboard is created lazily from `TriRuntime.platformContext`, so an Android
+Activity may be attached after plugin installation. The clipboard plugin targets `jvm`, Android,
+`macosArm64`, `linuxX64`, `mingwX64`, `iosArm64`, and `iosSimulatorArm64`; Klip does not publish
+`linuxArm64`, `iosX64`, or `macosX64` at the configured version. Linux clipboard access requires
+`wl-paste`/`wl-copy` on Wayland or `xclip` on X11.
+
+Each plugin has an independent npm client package:
+
+| Plugin | npm package | Source |
+| --- | --- | --- |
+| fs | `tri-plugin-fs` | `plugins/fs/npm` |
+| clipboard | `tri-plugin-clipboard` | `plugins/clipboard/npm` |
+
+Each npm package contains `schema.json` produced from the plugin's `@TriApi` interface, plus
+checked-in TypeScript interfaces and RPC clients under `src/generated.ts`. Regenerate both from
+the Gradle task or from the npm package itself:
+
+```bash
+./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm
+cd plugins/fs/npm && npm run check
+cd plugins/clipboard/npm && npm run check
+```
+
+The `cn.enaium.tri.plugin` plugin's `generatePluginNpm` first copies the JVM KSP schema to
+`npm/schema.json`, then generates `src/generated.ts` with `TriPluginTypeScriptGenerator` from
+`tri-codegen`. `npmBuild` compiles the package to `dist`, and `npmPackage` runs `npm pack` after
+that build. Maven publication remains independent.
+
+`npm run build` emits `dist/index.js` and `dist/index.d.ts` for publishing. The generated packages
+export named functions that call the global `tri` runtime attached by Tri:
+
+```ts
+import { writeString as writeFsString } from "tri-plugin-fs";
+import { writeText, readText } from "tri-plugin-clipboard";
+
+await writeFsString("notes.txt", "hello");
+await writeText("copied");
+console.log(await readText());
+```
+
+No factory call is required; a missing runtime raises a clear error on first use.
 
 ### Examples
 
@@ -140,12 +304,15 @@ examples/basic
 └── iosApp/         UIKit scene shell + XCUITest (XcodeGen project)
 ```
 
-The `api` and `app` modules target `jvm`, `macosArm64`, `linuxX64`, `linuxArm64`, `mingwX64`,
-Android, `iosArm64`, and `iosSimulatorArm64`. `androidApp` is a real Android application shell.
+The `api` and `app` modules target `jvm`, `macosArm64`, `macosX64`, `linuxX64`, `linuxArm64`,
+`mingwX64`, Android, `iosArm64`, and `iosSimulatorArm64`. `androidApp` is a real Android
+application shell.
 `iosApp` is a UIKit scene shell with a static Kotlin framework and Xcode UI tests.
 
 Examples use a dedicated catalog at `examples/gradle/libs.versions.toml`. Plugins and dependencies
 must be referenced through `alias(libs.plugins.*)` and `libs.tri.*` rather than hard-coded versions.
+Both settings files enable `TYPESAFE_PROJECT_ACCESSORS`; project dependencies use accessors such
+as `projects.triCore` and `projects.basic.api`, not `project(":...")`.
 
 The root `settings.gradle.kts` includes the examples composite:
 
@@ -166,8 +333,10 @@ After that, normal builds and IDE sync can include examples again.
 ### Publishing
 
 Every publishable module applies `com.vanniktech.maven.publish` and publishes to Maven Central
-under `cn.enaium.tri:<module>:<version>`; the Gradle plugin also publishes its marker. The plugin
-supplies POM metadata, sources, javadoc, Gradle module metadata, and GPG signatures.
+under `cn.enaium.tri:<module>:<version>`; the Gradle plugin also publishes its marker. Framework
+modules use the root version, while `tri-plugin-fs` and `tri-plugin-clipboard` use the independent
+`fs-plugin` and `clipboard-plugin` catalog versions. The plugin supplies POM metadata, sources,
+javadoc, Gradle module metadata, and GPG signatures.
 
 Use the same credentials as the other Enaium projects from `~/.gradle/gradle.properties`:
 
@@ -412,9 +581,11 @@ implemented in the Swift shell (`UIStatusBarHidden`, `prefersStatusBarHidden`,
 `prefersHomeIndicatorAutoHidden`, `persistentSystemOverlays(.hidden)`), and the web entry uses
 `viewport-fit=cover` so the page background reaches the safe-area edges.
 
-KSP-generated adapters belong to a concrete compilation target. Register them in
-`macosMain`/`androidMain`/`iosMain` or a platform-specific source set, never in `commonMain`. Use an
-`expect fun TriRuntime.registerGeneratedApis()` helper when common code needs to call registration.
+KSP-generated adapters belong to a concrete compilation target. Register them from the target
+source set (`jvmMain`, `androidMain`, `macosArm64Main`, `iosSimulatorArm64Main`, and so on), never
+from a shared intermediate source set such as `macosMain`: generated sources are not visible to
+the separately compiled metadata of those parents. Use an `expect`/`actual` registration helper
+when common code needs to trigger registration.
 
 ### API Declarations and TypeScript
 
@@ -577,16 +748,17 @@ Putting `@TriApi` in a module without embed breaks the cycle:
 :basic:app:embedResources
 ```
 
-`tri { generateTypesFrom(":basic:api") }` adds the API schema to the task inputs, depends on the API
+`tri { generateTypesFrom(projects.basic.api) }` adds the API schema to the task inputs, depends on the API
 module's KSP task, and reads only that target's `build/generated/ksp/<target>` directory.
 
 The examples catalog is the single source of truth for example plugin and dependency versions.
 
 ### Known Limitations
 
-- Desktop supports JVM and Kotlin/Native. The examples run on JVM and `macosArm64`; Linux targets
-  compile but need a Linux host with GTK/GStreamer development libraries to link and run. MinGW
-  compiles, but saucer's Windows native backend is bindings-only; use the JVM target on Windows.
+- Desktop supports JVM and Kotlin/Native. The examples run on JVM, `macosArm64`, and `macosX64`;
+  Kotlin marks `macosX64` as deprecated in favor of arm64. Linux targets compile but need a Linux
+  host with GTK/GStreamer development libraries to link and run. MinGW compiles, but saucer's
+  Windows native backend is bindings-only; use the JVM target on Windows.
 - Android examples build APKs and have been installed and exercised on an Android 16 emulator
   (WebView 133). There is no instrumentation test suite.
 - iOS examples have a UIKit scene shell and XCUITest coverage on an iPhone 17 simulator
@@ -598,14 +770,32 @@ The examples catalog is the single source of truth for example plugin and depend
 - Resource caching only sends `no-cache`/`no-store`; ETag/304 handling is not implemented.
 - Mobile installers are produced by the Android Gradle Plugin and Xcode. Tri only coordinates the
   frontend build and embedding steps.
+- The `fs` plugin supports app-private storage, FileKit-style file operations, and native file,
+  directory, and save dialogs. Dialog titles and initial directories are platform-dependent.
+  Silent clipboard changes are not monitored.
+- Plugin npm generation copies the JVM KSP schema; if a plugin exposes target-dependent types or
+  methods, generate and publish per-target packages instead.
 
 ### Verification
 
 Framework checks:
 
 ```bash
-./gradlew :tri-core:jvmTest :tri-codegen:test :tri-ksp:compileKotlin
+./gradlew :tri-core:jvmTest :tri-codegen:test :tri-ksp:compileKotlin :tri-gradle-plugin:jar
 ./gradlew :tri-android:compileAndroidMain :tri-ios:compileKotlinIosSimulatorArm64
+./gradlew :plugins:fs:jvmTest :plugins:fs:compileAndroidMain \
+  :plugins:clipboard:jvmTest :plugins:clipboard:compileAndroidMain
+./gradlew :plugins:fs:compileKotlinMacosArm64 \
+  :plugins:fs:compileKotlinIosSimulatorArm64 \
+  :plugins:fs:compileKotlinLinuxArm64 \
+  :plugins:fs:compileKotlinMingwX64 \
+  :plugins:clipboard:compileKotlinMacosArm64 \
+  :plugins:clipboard:compileKotlinIosSimulatorArm64 \
+  :plugins:clipboard:compileKotlinLinuxX64 \
+  :plugins:clipboard:compileKotlinMingwX64
+./gradlew :tri-desktop:compileKotlinMacosX64
+./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm
+(cd document && npm run build)
 ./gradlew :tri-desktop:compileKotlinJvm :tri-desktop:compileKotlinMacosArm64 \
   :tri-desktop:compileKotlinLinuxX64 :tri-desktop:compileKotlinMingwX64
 ```
@@ -617,6 +807,7 @@ cd examples
 ../gradlew :basic:app:jvmTest :todo:app:jvmTest
 ../gradlew :basic:app:compileKotlinJvm :todo:app:compileKotlinJvm
 ../gradlew :basic:app:linkDebugExecutableMacosArm64 :todo:app:linkDebugExecutableMacosArm64
+../gradlew :basic:app:linkDebugExecutableMacosX64 :todo:app:linkDebugExecutableMacosX64
 ../gradlew :basic:app:compileKotlinLinuxX64 :todo:app:compileKotlinLinuxX64
 ../gradlew :basic:app:compileKotlinMingwX64 :todo:app:compileKotlinMingwX64
 ../gradlew :basic:app:compileKotlinIosSimulatorArm64 :todo:app:compileKotlinIosSimulatorArm64

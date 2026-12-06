@@ -22,7 +22,7 @@
 
 package cn.enaium.tri.android
 
-import android.app.Activity
+import androidx.activity.ComponentActivity
 import android.os.Bundle
 import cn.enaium.tri.TriRuntime
 
@@ -37,7 +37,7 @@ import cn.enaium.tri.TriRuntime
  * etc.) intentionally stays in application code via [configureWindow], so applications can still
  * write native platform code without changing this library.
  */
-public abstract class TriAndroidActivity : Activity() {
+public abstract class TriAndroidActivity : ComponentActivity() {
     private var runtime: TriRuntime? = null
 
     /** Creates the runtime with application resources and configuration. */
@@ -64,6 +64,7 @@ public abstract class TriAndroidActivity : Activity() {
         configureWindow()
 
         val runtime = createRuntime()
+        runtime.platformContext = this
         this.runtime = runtime
 
         try {

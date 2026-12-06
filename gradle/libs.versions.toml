@@ -1,12 +1,18 @@
 [versions]
-kotlin = "2.5.0"
+kotlin = "2.4.21"
 agp = "9.5.3"
 ksp = "2.3.15"
 coroutines = "1.11.0"
 serialization = "1.13.0"
 saucer = "1.0.0-fixed.8.2.0"
 webkit = "1.18.0"
+activity = "1.13.0"
 vanniktech = "0.37.0"
+filekit = "0.17.1"
+klip = "3.3.13"
+# Plugin artifacts and npm packages are versioned independently from the framework.
+fs-plugin = "0.1.0"
+clipboard-plugin = "0.1.0"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -14,7 +20,13 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 saucer-kmp = { module = "cn.enaium.saucer:saucer-kmp", version.ref = "saucer" }
 androidx-webkit = { module = "androidx.webkit:webkit", version.ref = "webkit" }
+androidx-activity = { module = "androidx.activity:activity", version.ref = "activity" }
 ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
+filekit-core = { module = "io.github.vinceglb:filekit-core", version.ref = "filekit" }
+filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
+klip-api = { module = "tz.co.asoft:klip-api", version.ref = "klip" }
+klip-system = { module = "tz.co.asoft:klip-system", version.ref = "klip" }
+klip-local = { module = "tz.co.asoft:klip-local", version.ref = "klip" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
@@ -25,3 +37,4 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech" }
+tri-plugin = { id = "cn.enaium.tri.plugin" }

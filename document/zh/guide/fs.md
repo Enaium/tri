@@ -1,0 +1,75 @@
+---
+title: 文件系统插件
+description: FileKit 风格的文件操作、根目录和原生选择器。
+---
+
+# 文件系统插件
+
+`fs` 插件通过 FileKit 风格的 API 暴露应用私有根目录和用户选择的位置。
+
+## 安装
+
+```kotlin
+runtime.plugins.install(FileSystemPlugin())
+```
+
+内置根目录为 `files` 和 `cache`。应用私有路径使用相对 POSIX 路径；绝对路径和 `..` 穿越
+会被拒绝。
+
+## 选择器
+
+```kotlin
+@Serializable
+public enum class FsFileType { FILE, IMAGE, VIDEO, IMAGE_AND_VIDEO }
+
+@Serializable
+public enum class FsFilePickerMode { SINGLE, MULTIPLE }
+```
+
+`openFilePicker`、`openDirectoryPicker` 和 `openFileSaver` 对应 FileKit。选择的文件以相对
+根目录的 `FsPickedFile` 返回。文件所在父目录会注册为 `picked-*` 根目录；使用完毕后调用
+`releaseRoot`。
+
+```ts
+import {
+  openDirectoryPicker,
+  openFilePicker,
+  openFileSaver,
+  readString,
+  releaseRoot,
+  writeString,
+} from "tri-plugin-fs";
+
+const [file] = await openFilePicker("FILE", ["txt"], "SINGLE");
+if (file) {
+  const text = await readString(file.path, file.root);
+  await writeString(file.path, text + "\n", true, true, file.root);
+  await releaseRoot(file.root);
+}
+
+const root = await openDirectoryPicker();
+if (root) await releaseRoot(root.id);
+
+const saved = await openFileSaver("notes.txt", "txt");
+```
+
+## 文件操作
+
+文件操作与 FileKit 命名保持一致：
+
+| 操作 | 方法 |
+| --- | --- |
+| 文本 | `readString`、`writeString` |
+| 二进制 | `readBytes`、`writeBytes` |
+| 元数据 | `info`、`exists`、`size`、`name`、`mimeType`、`lastModified`、`createdAt` |
+| 目录 | `list`、`walk`、`createDirectories` |
+| 变更 | `copyTo`、`copyRecursively`、`atomicMove`、`truncate` |
+| 删除 | `delete` |
+
+TypeScript 中的二进制方法使用 `number[]`，对应 Kotlin 的 `ByteArray`。
+
+## 平台说明
+
+选择器使用 FileKit Dialogs。标题和初始目录的支持程度取决于平台；Android 会忽略对话框标题。
+Android 上由 `TriAndroidActivity` 提供对话框所需的 Activity。FileKit 0.17.1 没有发布 macOS x64
+产物，因此 fs 插件支持 `macosArm64`，不支持 `macosX64`。

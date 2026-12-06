@@ -128,6 +128,7 @@ private class TriSymbolProcessor(
         val annotation = declaration.annotations.firstOrNull { it.shortName.asString() == "TriApi" }
         val explicitClient = annotation?.stringArgument("name").orEmpty()
         val client = explicitClient.ifBlank { defaultClientName(apiName) }
+        val rpcPrefix = annotation?.stringArgument("rpcPrefix").orEmpty().trimEnd('.')
 
         val methodNames = HashSet<String>()
         val methods = ArrayList<TriMethodSchema>()
@@ -140,6 +141,7 @@ private class TriSymbolProcessor(
                 function = function,
                 mapper = mapper,
                 methodNames = methodNames,
+                rpcPrefix = rpcPrefix,
             ) ?: continue
             methods.add(built.schema)
             bodies.append(built.body)
@@ -149,7 +151,12 @@ private class TriSymbolProcessor(
             logger.warn("@TriApi $apiName declares no methods", declaration)
         }
 
-        val schema = TriApiSchema(name = apiName, client = client, methods = methods)
+        val schema = TriApiSchema(
+            name = apiName,
+            client = client,
+            rpcPrefix = rpcPrefix,
+            methods = methods,
+        )
 
         val code = buildString {
             appendLine("package $packageName")
@@ -179,6 +186,7 @@ private class TriSymbolProcessor(
         function: KSFunctionDeclaration,
         mapper: TsTypeMapper,
         methodNames: MutableSet<String>,
+        rpcPrefix: String,
     ): BuiltMethod? {
         val name = function.simpleName.asString()
         if (!methodNames.add(name)) {
@@ -224,8 +232,13 @@ private class TriSymbolProcessor(
         val call = "api.${escapeKotlin(name)}($callArgs)"
         val isUnit = returnType.isUnit()
 
+        val rpcName = if (rpcPrefix.isBlank()) {
+            "${api.simpleName.asString()}.$name"
+        } else {
+            "$rpcPrefix.$name"
+        }
         val body = buildString {
-            appendLine("        registry.register(\"${api.simpleName.asString()}.$name\") { args ->")
+            appendLine("        registry.register(\"$rpcName\") { args ->")
             appendLine("            val __args = args as? JsonArray")
             appendLine(
                 "                ?: throw TriRpcException(" +
@@ -268,7 +281,11 @@ private class TriSymbolProcessor(
             logger.error("Cannot resolve parameter '$name'", function)
             return null
         }
-        return TriParamSchema(name = name, type = mapper.tsType(type)) to Unit
+        return TriParamSchema(
+            name = name,
+            type = mapper.tsType(type),
+            optional = parameter.hasDefault,
+        ) to Unit
     }
 
     private fun writeAdapter(
@@ -684,6 +701,7 @@ private class TsTypeMapper(private val logger: KSPLogger) {
             properties[name] = TriPropertySchema(
                 name = name,
                 type = tsType(property.type.resolve(), env),
+                optional = property.hasDefaultValue(),
             )
         }
 
@@ -725,9 +743,17 @@ private class TsTypeMapper(private val logger: KSPLogger) {
             out[name] = TriPropertySchema(
                 name = name,
                 type = tsType(resolved, env),
+                optional = property.hasDefaultValue(),
             )
         }
     }
+
+    private fun KSPropertyDeclaration.hasDefaultValue(): Boolean =
+        (parentDeclaration as? KSClassDeclaration)
+            ?.primaryConstructor
+            ?.parameters
+            ?.firstOrNull { it.name?.asString() == simpleName.asString() }
+            ?.hasDefault == true
 
     private fun KSClassDeclaration.hasSerializableAnnotation(): Boolean =
         annotations.any {

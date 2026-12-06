@@ -181,7 +181,7 @@ public object TriTypeScriptGenerator {
             type.typeParameters.joinToString(", ", "<", ">")
         out.appendLine("export interface ${type.name}$generic {")
         for (property in type.properties) {
-            out.appendLine("  ${key(property.name)}: ${property.type};")
+            out.appendLine("  ${key(property.name)}${if (property.optional) "?" else ""}: ${property.type};")
         }
         out.appendLine("}")
     }
@@ -191,7 +191,7 @@ public object TriTypeScriptGenerator {
         for (method in api.methods) {
             val names = uniqueParameterNames(method)
             val params = method.params.mapIndexed { index, param ->
-                "${names[index]}: ${param.type}"
+                "${names[index]}${if (param.optional) "?" else ""}: ${param.type}"
             }.joinToString(", ")
             out.appendLine("  ${key(method.name)}($params): Promise<${method.returnType}>;")
         }
@@ -203,19 +203,22 @@ public object TriTypeScriptGenerator {
         for (method in api.methods) {
             val names = uniqueParameterNames(method)
             val params = method.params.mapIndexed { index, param ->
-                "${names[index]}: ${param.type}"
+                "${names[index]}${if (param.optional) "?" else ""}: ${param.type}"
             }.joinToString(", ")
             val args = names.joinToString(", ")
 
             out.appendLine("    ${key(method.name)}($params): Promise<${method.returnType}> {")
             out.appendLine(
                 "      return runtime().invoke<${method.returnType}>(" +
-                    "${JsonPrimitive("${api.name}.${method.name}")}, [${args}]);",
+                    "${JsonPrimitive(rpcMethod(api, method))}, [${args}]);",
             )
             out.appendLine("    },")
         }
         out.appendLine("  } as ${api.name},")
     }
+
+    private fun rpcMethod(api: TriApiSchema, method: TriMethodSchema): String =
+        if (api.rpcPrefix.isBlank()) "${api.name}.${method.name}" else "${api.rpcPrefix}.${method.name}"
 
     private fun uniqueParameterNames(method: TriMethodSchema): List<String> {
         val used = HashSet<String>()

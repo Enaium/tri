@@ -42,6 +42,14 @@ kotlin {
         }
     }
 
+    macosX64 {
+        binaries {
+            executable {
+                entryPoint = "cn.enaium.tri.examples.todo.main"
+            }
+        }
+    }
+
     linuxX64 {
         binaries {
             executable {
@@ -78,7 +86,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            implementation(project(":todo:api"))
+            implementation(projects.todo.api)
             implementation(libs.tri.core)
         }
         androidMain.dependencies {
@@ -95,7 +103,7 @@ kotlin {
 
         // Shared desktop sources are compiled into each desktop target. Using srcDir instead
         // of a synthetic source set keeps the default iOS/native hierarchy intact.
-        for (target in listOf("jvmMain", "macosArm64Main", "linuxX64Main", "linuxArm64Main", "mingwX64Main")) {
+        for (target in listOf("jvmMain", "macosArm64Main", "macosX64Main", "linuxX64Main", "linuxArm64Main", "mingwX64Main")) {
             val sourceSet = getByName(target)
             sourceSet.kotlin.srcDir("src/desktopMain/kotlin")
             sourceSet.dependencies {

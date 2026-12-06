@@ -8,13 +8,14 @@ kotlin {
     jvmToolchain(21)
     android {
         namespace = "cn.enaium.tri.android"
-        compileSdk = 36
+        compileSdk = 37
         minSdk = 24
     }
 
     sourceSets {
         androidMain.dependencies {
-            api(project(":tri-core"))
+            api(projects.triCore)
+            api(libs.androidx.activity)
             implementation(libs.androidx.webkit)
         }
     }

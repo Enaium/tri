@@ -16,5 +16,5 @@ android {
 }
 
 dependencies {
-    implementation(project(":todo:app"))
+    implementation(projects.todo.app)
 }

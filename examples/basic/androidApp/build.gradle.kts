@@ -16,5 +16,5 @@ android {
 }
 
 dependencies {
-    implementation(project(":basic:app"))
+    implementation(projects.basic.app)
 }

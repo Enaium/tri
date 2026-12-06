@@ -41,8 +41,14 @@ package cn.enaium.tri.annotations
  *
  * @property name Client name used in TypeScript. When empty, it is derived from the interface
  * name (`UserApi` becomes `user`).
+ * @property rpcPrefix Optional method namespace. When non-empty, methods are registered as
+ * `<rpcPrefix>.<method>` instead of `<ApiName>.<method>`. Plugins use this to register methods
+ * under `plugin.<id>.*`.
  */
 @Target(AnnotationTarget.CLASS)
 @Retention(AnnotationRetention.BINARY)
 @MustBeDocumented
-public annotation class TriApi(val name: String = "")
+public annotation class TriApi(
+    val name: String = "",
+    val rpcPrefix: String = "",
+)

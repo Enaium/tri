@@ -9,10 +9,13 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
     }
+    sourceSets.main {
+        kotlin.srcDir("src/npmPlugin/kotlin")
+    }
 }
 
 dependencies {
-    implementation(project(":tri-codegen"))
+    implementation(projects.triCodegen)
     implementation(libs.kotlinx.serialization.json)
 }
 
@@ -23,6 +26,12 @@ gradlePlugin {
             implementationClass = "cn.enaium.tri.gradle.TriPlugin"
             displayName = "Tri Gradle Plugin"
             description = "Builds the Tri frontend, generates TypeScript bindings and embeds web resources."
+        }
+        create("triPluginNpm") {
+            id = "cn.enaium.tri.plugin"
+            implementationClass = "cn.enaium.tri.gradle.TriPluginNpmPlugin"
+            displayName = "Tri Plugin Packaging"
+            description = "Copies Tri plugin KSP schemas and generates, builds and packs npm clients."
         }
     }
 }

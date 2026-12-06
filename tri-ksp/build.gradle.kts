@@ -13,7 +13,7 @@ kotlin {
 
 dependencies {
     implementation(libs.ksp.api)
-    implementation(project(":tri-codegen"))
+    implementation(projects.triCodegen)
 }
 
 mavenPublishing {

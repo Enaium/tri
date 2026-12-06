@@ -1,0 +1,33 @@
+{
+  "name": "tri-plugin-clipboard",
+  "version": "0.1.0",
+  "description": "TypeScript client for the Tri clipboard plugin",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schema.json",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "check": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Enaium/tri.git",
+    "directory": "plugins/clipboard/npm"
+  },
+  "license": "MIT"
+}

@@ -24,6 +24,7 @@ kotlin {
     }
 
     macosArm64()
+    macosX64()
     linuxX64()
     linuxArm64()
     mingwX64()
@@ -43,6 +44,7 @@ dependencies {
     add("kspJvm", libs.tri.ksp)
     add("kspAndroid", libs.tri.ksp)
     add("kspMacosArm64", libs.tri.ksp)
+    add("kspMacosX64", libs.tri.ksp)
     add("kspLinuxX64", libs.tri.ksp)
     add("kspLinuxArm64", libs.tri.ksp)
     add("kspMingwX64", libs.tri.ksp)

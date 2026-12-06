@@ -17,6 +17,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "tri-examples"
 
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 include(
     ":basic:api",
     ":basic:app",

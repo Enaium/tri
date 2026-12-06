@@ -39,6 +39,8 @@ public data class TriApiSchema(
     public val name: String,
     /** Property name under `tri` in the generated TypeScript client. */
     public val client: String,
+    /** Method namespace; empty means `<name>.<method>`. */
+    public val rpcPrefix: String = "",
     public val methods: List<TriMethodSchema> = emptyList(),
 )
 
@@ -55,6 +57,8 @@ public data class TriParamSchema(
     public val name: String,
     /** TypeScript type. */
     public val type: String,
+    /** Whether the Kotlin parameter has a default value and can be omitted. */
+    public val optional: Boolean = false,
 )
 
 @Serializable
@@ -86,6 +90,8 @@ public data class TriSealedVariantSchema(
 public data class TriPropertySchema(
     public val name: String,
     public val type: String,
+    /** Whether the Kotlin property has a default and can be omitted. */
+    public val optional: Boolean = false,
 )
 
 /** Reads, writes and merges schemas. */
@@ -120,6 +126,10 @@ public object TriSchemaCodec {
                 }
                 require(existing.client == api.client) {
                     "API '${api.name}' declares conflicting client names: '${existing.client}' and '${api.client}'"
+                }
+                require(existing.rpcPrefix == api.rpcPrefix) {
+                    "API '${api.name}' declares conflicting RPC prefixes: " +
+                        "'${existing.rpcPrefix}' and '${api.rpcPrefix}'"
                 }
                 val methods = LinkedHashMap<String, TriMethodSchema>()
                 for (method in existing.methods) methods[method.name] = method
