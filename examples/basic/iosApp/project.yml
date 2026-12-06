@@ -1,0 +1,54 @@
+name: BasicApp
+options:
+  bundleIdPrefix: cn.enaium.tri.examples
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  BasicApp:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.enaium.tri.examples.basic
+        PRODUCT_MODULE_NAME: BasicIosApp
+        ARCHS: arm64
+        PRODUCT_NAME: BasicApp
+        INFOPLIST_FILE: Info.plist
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../app/build/bin/iosSimulatorArm64/debugFramework"
+        OTHER_LDFLAGS: "$(inherited) -framework BasicApp -framework UIKit -framework WebKit -framework Foundation"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ONLY_ACTIVE_ARCH: "YES"
+
+
+  BasicAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: BasicApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.enaium.tri.examples.basic.uitests
+        TEST_TARGET_NAME: BasicApp
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ARCHS: arm64
+        ONLY_ACTIVE_ARCH: "YES"
+
+schemes:
+  BasicApp:
+    build:
+      targets:
+        BasicApp: all
+        BasicAppUITests: [test]
+    test:
+      targets:
+        - BasicAppUITests

@@ -1,0 +1,15 @@
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+.DS_Store
+node_modules/
+**/node_modules/
+**/src/commonMain/resources/*
+**/src/tri/generated.ts
+.kotlin/
+*.hprof
+**/iosApp/*.xcodeproj
+**/iosApp/*.xcworkspace

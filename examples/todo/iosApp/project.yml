@@ -1,0 +1,54 @@
+name: TodoApp
+options:
+  bundleIdPrefix: cn.enaium.tri.examples
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  TodoApp:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.enaium.tri.examples.todo
+        PRODUCT_MODULE_NAME: TodoIosApp
+        ARCHS: arm64
+        PRODUCT_NAME: TodoApp
+        INFOPLIST_FILE: Info.plist
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../app/build/bin/iosSimulatorArm64/debugFramework"
+        OTHER_LDFLAGS: "$(inherited) -framework TodoApp -framework UIKit -framework WebKit -framework Foundation"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ONLY_ACTIVE_ARCH: "YES"
+
+
+  TodoAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: TodoApp
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.enaium.tri.examples.todo.uitests
+        TEST_TARGET_NAME: TodoApp
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ARCHS: arm64
+        ONLY_ACTIVE_ARCH: "YES"
+
+schemes:
+  TodoApp:
+    build:
+      targets:
+        TodoApp: all
+        TodoAppUITests: [test]
+    test:
+      targets:
+        - TodoAppUITests

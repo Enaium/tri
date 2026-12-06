@@ -1,0 +1,73 @@
+plugins {
+    alias(libs.plugins.kotlin.jvm)
+    `java-gradle-plugin`
+    alias(libs.plugins.vanniktech.maven.publish)
+}
+
+kotlin {
+    jvmToolchain(21)
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    }
+}
+
+dependencies {
+    implementation(project(":tri-codegen"))
+    implementation(libs.kotlinx.serialization.json)
+}
+
+gradlePlugin {
+    plugins {
+        create("tri") {
+            id = "cn.enaium.tri"
+            implementationClass = "cn.enaium.tri.gradle.TriPlugin"
+            displayName = "Tri Gradle Plugin"
+            description = "Builds the Tri frontend, generates TypeScript bindings and embeds web resources."
+        }
+    }
+}
+
+mavenPublishing {
+    publishToMavenCentral(automaticRelease = true)
+    signAllPublications()
+
+    coordinates(
+        groupId = group.toString(),
+        artifactId = "tri-gradle-plugin",
+        version = project.version.toString(),
+    )
+
+    pom {
+        name.set("tri-gradle-plugin")
+        description.set("Gradle plugin that builds Tri frontends, generates TypeScript bindings, and embeds web resources.")
+        url.set("https://github.com/Enaium/tri")
+        inceptionYear.set("2026")
+
+        licenses {
+            license {
+                name.set("MIT")
+                url.set("https://opensource.org/license/mit")
+                distribution.set("repo")
+            }
+        }
+
+        developers {
+            developer {
+                id.set("Enaium")
+                name.set("Enaium")
+                url.set("https://github.com/Enaium")
+            }
+        }
+
+        scm {
+            url.set("https://github.com/Enaium/tri")
+            connection.set("scm:git:git@github.com:Enaium/tri.git")
+            developerConnection.set("scm:git:git@github.com:Enaium/tri.git")
+        }
+
+        issueManagement {
+            system.set("GitHub")
+            url.set("https://github.com/Enaium/tri/issues")
+        }
+    }
+}

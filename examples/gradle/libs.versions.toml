@@ -1,0 +1,30 @@
+[versions]
+kotlin = "2.5.0"
+ksp = "2.3.15"
+agp = "9.5.3"
+tri = "0.1.0"
+embed = "1.1.1"
+coroutines = "1.11.0"
+serialization = "1.13.0"
+androidx-core = "1.18.0"
+
+[libraries]
+kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+tri-annotations = { module = "cn.enaium.tri:tri-annotations", version.ref = "tri" }
+tri-core = { module = "cn.enaium.tri:tri-core", version.ref = "tri" }
+tri-desktop = { module = "cn.enaium.tri:tri-desktop", version.ref = "tri" }
+tri-android = { module = "cn.enaium.tri:tri-android", version.ref = "tri" }
+tri-ios = { module = "cn.enaium.tri:tri-ios", version.ref = "tri" }
+tri-ksp = { module = "cn.enaium.tri:tri-ksp", version.ref = "tri" }
+
+[plugins]
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
+embedresource = { id = "cn.enaium.embedresource", version.ref = "embed" }
+tri = { id = "cn.enaium.tri", version.ref = "tri" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+android-application = { id = "com.android.application", version.ref = "agp" }

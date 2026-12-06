@@ -1,0 +1,36 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.name = "tri"
+
+// Examples are a separate build; include them as a composite so the root build and IDE can see
+// them while keeping their independent plugin/dependency versions. Releases that publish a brand
+// new framework version need to bootstrap the plugin first, hence the opt-out switch.
+if (!providers.gradleProperty("tri.excludeExamples").isPresent) {
+    includeBuild("examples")
+}
+
+include(
+    ":tri-annotations",
+    ":tri-core",
+    ":tri-desktop",
+    ":tri-android",
+    ":tri-ios",
+    ":tri-codegen",
+    ":tri-ksp",
+    ":tri-gradle-plugin",
+)
+
