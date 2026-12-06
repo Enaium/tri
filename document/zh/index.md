@@ -5,6 +5,9 @@ hero:
   name: Tri
   text: Kotlin Multiplatform WebView 应用框架
   tagline: 原生 Kotlin 能力、任意 Web 前端、统一的类型安全 RPC 桥接。
+  image:
+    src: /logo.svg
+    alt: Tri logo
   actions:
     - theme: brand
       text: 快速开始

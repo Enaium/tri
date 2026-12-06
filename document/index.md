@@ -5,6 +5,9 @@ hero:
   name: Tri
   text: Kotlin Multiplatform WebView apps
   tagline: Native Kotlin capabilities, any web frontend, one typed RPC bridge.
+  image:
+    src: /logo.svg
+    alt: Tri logo
   actions:
     - theme: brand
       text: Get Started

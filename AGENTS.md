@@ -123,7 +123,7 @@ an asset catalog. The Gradle plugin must not fake them at runtime.
 | `tri-gradle-plugin` | Merges schema, builds frontend, generates TypeScript, coordinates embedding, and packs plugin npm clients |
 | `plugins/fs` | FileKit-backed storage, metadata, FileKit-style operations, and file/directory dialogs |
 | `plugins/clipboard` | Plain-text system clipboard plugin |
-| `document` | VitePress 2 documentation site, English default with Chinese under `/zh/` |
+| `document` | Bun-built VitePress 2 documentation site, English default with Chinese under `/zh/` |
 
 Bundled plugin artifacts are `cn.enaium.tri:tri-plugin-fs` and
 `cn.enaium.tri:tri-plugin-clipboard`. The plugin-packaging plugin is declared once as
@@ -795,7 +795,7 @@ Framework checks:
   :plugins:clipboard:compileKotlinMingwX64
 ./gradlew :tri-desktop:compileKotlinMacosX64
 ./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm
-(cd document && npm run build)
+(cd document && bun run build)
 ./gradlew :tri-desktop:compileKotlinJvm :tri-desktop:compileKotlinMacosArm64 \
   :tri-desktop:compileKotlinLinuxX64 :tri-desktop:compileKotlinMingwX64
 ```

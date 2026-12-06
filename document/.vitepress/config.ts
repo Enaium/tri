@@ -44,6 +44,7 @@ const zhSidebar = [
 
 export default defineConfig({
   title: "Tri",
+  base: "/",
   description: "Kotlin Multiplatform WebView application framework",
   cleanUrls: true,
   lastUpdated: true,
@@ -88,6 +89,7 @@ export default defineConfig({
     },
   },
   themeConfig: {
+    logo: "/logo.svg",
     search: { provider: "local" },
     socialLinks: [
       { icon: "github", link: "https://github.com/Enaium/tri" },

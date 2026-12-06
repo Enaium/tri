@@ -1,5 +1,9 @@
 # Tri
 
+<p align="center">
+  <img src="logo.svg" alt="Tri logo" width="144" height="144">
+</p>
+
 Tri is a Kotlin Multiplatform WebView application framework. Write business logic and native capabilities in Kotlin, build the interface with any web frontend, and connect both through type-safe RPC and events.
 
 ## Features
@@ -60,11 +64,11 @@ Chinese is available under `/zh/`.
 
 ```bash
 cd document
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
-Build the static site with `npm run build`.
+Build the static site with `bun run build`.
 
 ## License
 
