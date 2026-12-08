@@ -19,6 +19,7 @@ const enSidebar = [
       { text: "Clipboard", link: "/guide/clipboard" },
       { text: "Deep Linking", link: "/guide/deep-linking" },
       { text: "Opener", link: "/guide/opener" },
+      { text: "Notification", link: "/guide/notification" },
     ],
   },
 ];
@@ -42,6 +43,7 @@ const zhSidebar = [
       { text: "剪贴板", link: "/zh/guide/clipboard" },
       { text: "深度链接", link: "/zh/guide/deep-linking" },
       { text: "打开器", link: "/zh/guide/opener" },
+      { text: "通知", link: "/zh/guide/notification" },
     ],
   },
 ];

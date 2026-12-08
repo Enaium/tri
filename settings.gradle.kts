@@ -39,5 +39,6 @@ include(
     ":plugins:clipboard",
     ":plugins:deep-linking",
     ":plugins:opener",
+    ":plugins:notification",
 )
 

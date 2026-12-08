@@ -45,6 +45,7 @@ Maven 发布由 Vanniktech 插件独立配置。
 - [剪贴板](/zh/guide/clipboard) — 纯文本系统剪贴板
 - [深度链接](/zh/guide/deep-linking) — 接收链接、冷启动回放和事件
 - [打开器](/zh/guide/opener) — 浏览器、应用内浏览器、邮件、地图、电话、短信和应用提示
+- [通知](/zh/guide/notification) — 原生本地通知与权限处理
 
 npm 包：
 
@@ -53,4 +54,5 @@ npm install tri-plugin-fs
 npm install tri-plugin-clipboard
 npm install tri-plugin-deep-linking
 npm install tri-plugin-opener
+npm install tri-plugin-notification
 ```

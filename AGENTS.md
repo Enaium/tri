@@ -49,8 +49,9 @@ The framework unifies only the parts that must be consistent across platforms:
   builds the frontend, and wires `cn.enaium.embedresource`.
 
 The current framework version is `0.1.0`. Plugin artifacts and their npm packages use independent
-`fs-plugin`, `clipboard-plugin`, `deep-linking-plugin`, and `opener-plugin` versions from
-`gradle/libs.versions.toml`; do not reuse the root project version for plugin publication.
+`fs-plugin`, `clipboard-plugin`, `deep-linking-plugin`, `opener-plugin`, and
+`notification-plugin` versions from `gradle/libs.versions.toml`; do not reuse the root project
+version for plugin publication.
 
 ### Architecture
 
@@ -125,12 +126,13 @@ an asset catalog. The Gradle plugin must not fake them at runtime.
 | `plugins/clipboard` | cmp-clipboard-backed plain-text system clipboard plugin |
 | `plugins/deep-linking` | cmp-deep-link-backed link intake, cold-start replay, and events |
 | `plugins/opener` | cmp-open-url-backed browser and native-app launching |
+| `plugins/notification` | Native local notifications with permission and foreground handling |
 | `document` | Bun-built VitePress 2 documentation site, English default with Chinese under `/zh/` |
 
 Bundled plugin artifacts are `cn.enaium.tri:tri-plugin-fs`,
-`cn.enaium.tri:tri-plugin-clipboard`, `cn.enaium.tri:tri-plugin-deep-linking`, and
-`cn.enaium.tri:tri-plugin-opener`. The plugin-packaging plugin is declared once as
-`tri-plugin` in the root `libs.versions.toml`, so plugin modules use
+`cn.enaium.tri:tri-plugin-clipboard`, `cn.enaium.tri:tri-plugin-deep-linking`,
+`cn.enaium.tri:tri-plugin-opener`, and `cn.enaium.tri:tri-plugin-notification`. The plugin-packaging
+plugin is declared once as `tri-plugin` in the root `libs.versions.toml`, so plugin modules use
 `alias(libs.plugins.tri.plugin)`.
 
 The root build includes `examples` as a composite build. Examples keep their own settings and
@@ -288,6 +290,22 @@ the same eight targets as clipboard.
 `CUSTOM` requires `packageName` and is Android-only. The backend dispatches Android and iOS calls
 to the main thread. It targets the same eight targets as clipboard.
 
+`plugins/notification` exposes native local notifications:
+
+| RPC method | Arguments | Result |
+| --- | --- | --- |
+| `plugin.notification.isPermissionGranted` | none | boolean |
+| `plugin.notification.requestPermission` | none | `GRANTED`, `DENIED`, or `DEFAULT` |
+| `plugin.notification.sendNotification` | `options` | null |
+
+`NotificationOptions` contains `title` and optional `body`. The plugin requires a
+`TriPluginContext`; Android uses `TriRuntime.platformContext` as a `ComponentActivity` to register
+the `POST_NOTIFICATIONS` permission launcher, and the library manifest declares the permission.
+iOS uses `UNUserNotificationCenter`, requests alert/sound/badge authorization, and installs a
+foreground delegate. macOS on JVM and Kotlin/Native uses `osascript`; Linux on both uses
+`notify-send`; MinGW uses a PowerShell Windows toast; JVM Windows uses the AWT system tray. The
+plugin targets the same targets as clipboard plus `macosX64`.
+
 Each plugin has an independent npm client package:
 
 | Package | npm package | Source |
@@ -297,6 +315,7 @@ Each plugin has an independent npm client package:
 | clipboard | `tri-plugin-clipboard` | `plugins/clipboard/npm` |
 | deep-linking | `tri-plugin-deep-linking` | `plugins/deep-linking/npm` |
 | opener | `tri-plugin-opener` | `plugins/opener/npm` |
+| notification | `tri-plugin-notification` | `plugins/notification/npm` |
 
 Built-in APIs use `tri-api` and import subpaths such as `tri-api/menu` and `tri-api/event`. `TriEvent` covers core `tri:insets`, `tri:menu`, and desktop window lifecycle events. Plugin-specific events stay in their plugin packages. The menu package talks to
 the reserved desktop RPC methods `menu.set` and `menu.clear` and merges root command items into an
@@ -308,8 +327,9 @@ the Gradle task or from the npm package itself:
 
 ```bash
 ./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm \
-    :plugins:deep-linking:generatePluginNpm :plugins:opener:generatePluginNpm
-for plugin in fs clipboard deep-linking opener; do
+    :plugins:deep-linking:generatePluginNpm :plugins:opener:generatePluginNpm \
+    :plugins:notification:generatePluginNpm
+for plugin in fs clipboard deep-linking opener notification; do
   (cd "plugins/$plugin/npm" && npm run check)
 done
 ```
@@ -327,6 +347,7 @@ import { writeString as writeFsString } from "tri-plugin-fs";
 import { writeText, readText } from "tri-plugin-clipboard";
 import { handle, lastLink, onDeepLink } from "tri-plugin-deep-linking";
 import { openUrl } from "tri-plugin-opener";
+import { sendNotification } from "tri-plugin-notification";
 
 await writeFsString("notes.txt", "hello");
 await writeText("copied");
@@ -388,8 +409,9 @@ After that, normal builds and IDE sync can include examples again.
 Every publishable module applies `com.vanniktech.maven.publish` and publishes to Maven Central
 under `cn.enaium.tri:<module>:<version>`; the Gradle plugin also publishes its marker. Framework
 modules use the root version, while each bundled plugin uses its independent catalog version:
-`fs-plugin`, `clipboard-plugin`, `deep-linking-plugin`, and `opener-plugin`. The plugin supplies
-POM metadata, sources, javadoc, Gradle module metadata, and GPG signatures.
+`fs-plugin`, `clipboard-plugin`, `deep-linking-plugin`, `opener-plugin`, and
+`notification-plugin`. The plugin supplies POM metadata, sources, javadoc, Gradle module metadata,
+and GPG signatures.
 
 Use the same credentials as the other Enaium projects from `~/.gradle/gradle.properties`:
 

@@ -24,6 +24,7 @@ client.
 | `plugins/clipboard` | cmp-clipboard-backed clipboard plugin |
 | `plugins/deep-linking` | cmp-deep-link-backed deep-link plugin |
 | `plugins/opener` | cmp-open-url-backed URL/opener plugin |
+| `plugins/notification` | Native local notification plugin |
 
 ## Request flow
 

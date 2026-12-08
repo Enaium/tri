@@ -47,6 +47,7 @@ It generates the TypeScript client from the KSP schema, builds the npm package, 
 - [Clipboard](/guide/clipboard) — plain-text system clipboard access
 - [Deep Linking](/guide/deep-linking) — incoming link parsing, cold-start replay, and events
 - [Opener](/guide/opener) — browser, in-app browser, email, maps, phone, SMS, and app hints
+- [Notification](/guide/notification) — native local notifications with permission handling
 
 npm packages:
 
@@ -55,4 +56,5 @@ npm install tri-plugin-fs
 npm install tri-plugin-clipboard
 npm install tri-plugin-deep-linking
 npm install tri-plugin-opener
+npm install tri-plugin-notification
 ```

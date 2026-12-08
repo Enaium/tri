@@ -23,6 +23,7 @@ Tri 分为三层：Kotlin 运行时、平台 WebView 适配器和生成的前端
 | `plugins/clipboard` | 基于 cmp-clipboard 的剪贴板插件 |
 | `plugins/deep-linking` | 基于 cmp-deep-link 的深度链接插件 |
 | `plugins/opener` | 基于 cmp-open-url 的打开器插件 |
+| `plugins/notification` | 原生本地通知插件 |
 
 ## 请求流程
 

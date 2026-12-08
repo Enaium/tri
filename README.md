@@ -19,7 +19,7 @@ Tri is a Kotlin Multiplatform WebView application framework. Write business logi
 - Built-in TypeScript APIs, including `tri-api/menu` and `tri-api/event`, backed by native runtime capabilities
 - Native desktop menus: AppKit on macOS, Win32 on Windows, and GTK4 on Linux, for both JVM and Kotlin/Native
 - Android 15 edge-to-edge support with native system insets exposed to JavaScript
-- Extensible runtime plugins with namespaced RPC/events; bundled fs, clipboard, deep-linking, and opener plugins cover storage and pickers, native clipboard access, incoming deep links, and URL/app launching, with typed npm clients
+- Extensible runtime plugins with namespaced RPC/events; bundled fs, clipboard, deep-linking, opener, and notification plugins cover storage and pickers, native clipboard access, incoming deep links, URL/app launching, and native notifications, with typed npm clients
 
 ## Examples
 
@@ -40,6 +40,7 @@ import { readText, writeText } from "tri-plugin-clipboard";
 import { openDirectoryPicker, walk } from "tri-plugin-fs";
 import { handle, lastLink, onDeepLink } from "tri-plugin-deep-linking";
 import { openUrl } from "tri-plugin-opener";
+import { sendNotification } from "tri-plugin-notification";
 
 await writeText("hello");
 const root = await openDirectoryPicker();
@@ -49,6 +50,7 @@ onDeepLink((link) => console.log(link.raw));
 await handle("myapp://product/42");
 console.log(await lastLink());
 await openUrl("https://github.com/Enaium/tri");
+await sendNotification({ title: "Tri", body: "Native notification" });
 ```
 
 ## Platforms
@@ -69,6 +71,7 @@ The framework version is `0.1.0`. Plugin versions are independent.
 | clipboard | `tri-plugin-clipboard` | `tri-plugin-clipboard` | `0.1.0` |
 | deep-linking | `tri-plugin-deep-linking` | `tri-plugin-deep-linking` | `0.1.0` |
 | opener | `tri-plugin-opener` | `tri-plugin-opener` | `0.1.0` |
+| notification | `tri-plugin-notification` | `tri-plugin-notification` | `0.1.0` |
 
 ## Documentation
 

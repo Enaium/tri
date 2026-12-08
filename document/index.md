@@ -24,5 +24,5 @@ features:
   - title: Typed RPC
     details: Declare @TriApi interfaces and let KSP generate Kotlin adapters and TypeScript clients.
   - title: Native Dialogs & Files
-    details: Use FileKit storage, cmp-clipboard, deep links, and cmp-open-url from typed plugins.
+    details: Use FileKit storage, clipboard, deep links, URL opening, and native notifications from typed plugins.
 ---

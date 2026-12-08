@@ -1,0 +1,70 @@
+{
+    "version": 1,
+    "apis": [
+        {
+            "name": "NotificationApi",
+            "client": "notification",
+            "rpcPrefix": "plugin.notification",
+            "methods": [
+                {
+                    "name": "isPermissionGranted",
+                    "params": [],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "requestPermission",
+                    "params": [],
+                    "returnType": "NotificationPermission"
+                },
+                {
+                    "name": "sendNotification",
+                    "params": [
+                        {
+                            "name": "options",
+                            "type": "NotificationOptions",
+                            "optional": false
+                        }
+                    ],
+                    "returnType": "void"
+                }
+            ]
+        }
+    ],
+    "types": [
+        {
+            "kotlinName": "cn.enaium.tri.plugin.notification.NotificationOptions",
+            "name": "NotificationOptions",
+            "kind": "interface",
+            "typeParameters": [],
+            "values": [],
+            "properties": [
+                {
+                    "name": "title",
+                    "type": "string",
+                    "optional": false
+                },
+                {
+                    "name": "body",
+                    "type": "string | null",
+                    "optional": true
+                }
+            ],
+            "discriminator": null,
+            "variants": []
+        },
+        {
+            "kotlinName": "cn.enaium.tri.plugin.notification.NotificationPermission",
+            "name": "NotificationPermission",
+            "kind": "enum",
+            "typeParameters": [],
+            "values": [
+                "GRANTED",
+                "DENIED",
+                "DEFAULT"
+            ],
+            "properties": [],
+            "discriminator": null,
+            "variants": []
+        }
+    ]
+}
