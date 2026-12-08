@@ -17,6 +17,8 @@ const enSidebar = [
       { text: "Plugin Overview", link: "/guide/plugins" },
       { text: "File System", link: "/guide/fs" },
       { text: "Clipboard", link: "/guide/clipboard" },
+      { text: "Deep Linking", link: "/guide/deep-linking" },
+      { text: "Opener", link: "/guide/opener" },
     ],
   },
 ];
@@ -38,6 +40,8 @@ const zhSidebar = [
       { text: "插件概览", link: "/zh/guide/plugins" },
       { text: "文件系统", link: "/zh/guide/fs" },
       { text: "剪贴板", link: "/zh/guide/clipboard" },
+      { text: "深度链接", link: "/zh/guide/deep-linking" },
+      { text: "打开器", link: "/zh/guide/opener" },
     ],
   },
 ];

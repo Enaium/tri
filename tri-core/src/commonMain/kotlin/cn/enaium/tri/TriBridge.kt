@@ -49,6 +49,9 @@ import kotlinx.serialization.json.putJsonObject
  * - JS -> Kotlin: `{v,type:"invoke",id,method,args}` and `{v,type:"emit",event,payload}`
  * - Kotlin -> JS: `{v,type:"result",id,result}`, `{v,type:"error",id,error}` and
  *   `{v,type:"event",event,payload}`
+ *
+ * `system.getInsets` is handled by the bridge itself so applications and plugins do not need to
+ * register the built-in system API.
  */
 internal class TriBridge(
     val webView: TriWebView,
@@ -57,6 +60,7 @@ internal class TriBridge(
     private val config: TriConfig,
     private val json: Json,
     private val scope: CoroutineScope,
+    private val insets: () -> TriInsets,
     private val ready: MutableStateFlow<Boolean>,
 ) : AutoCloseable {
     private val mutex = Mutex()
@@ -96,6 +100,13 @@ internal class TriBridge(
         val method = message.stringField("method") ?: return
         val args = message["args"] ?: JsonArray(emptyList())
 
+        if (method == SYSTEM_GET_INSETS) {
+            scope.launch {
+                send(resultMessage(id, insets().toJson()))
+            }
+            return
+        }
+
         scope.launch {
             val result = try {
                 rpc.dispatch(method, args)
@@ -106,14 +117,7 @@ internal class TriBridge(
                 return@launch
             }
 
-            send(
-                buildJsonObject {
-                    put("v", PROTOCOL_VERSION)
-                    put("type", "result")
-                    put("id", id)
-                    put("result", result)
-                },
-            )
+            send(resultMessage(id, result))
         }
     }
 
@@ -157,6 +161,13 @@ internal class TriBridge(
         }
     }
 
+    private fun resultMessage(id: String, result: JsonElement): JsonObject = buildJsonObject {
+        put("v", PROTOCOL_VERSION)
+        put("type", "result")
+        put("id", id)
+        put("result", result)
+    }
+
     private fun errorMessage(id: String, throwable: Throwable): JsonObject {
         val rpcError = throwable as? TriRpcException
         val code = rpcError?.code ?: "INTERNAL_ERROR"
@@ -197,5 +208,6 @@ internal class TriBridge(
     private companion object {
         const val PROTOCOL_VERSION = 1
         const val MAX_OUTBOX = 256
+        const val SYSTEM_GET_INSETS = "system.getInsets"
     }
 }

@@ -84,24 +84,24 @@ internal class FileSystemService(
         initialRoot: String?,
         title: String?,
     ): List<FsPickedFile> = guarded {
-        fileSystemPlatform.prepareDialogs(context.runtime.platformContext)
+        if (maxItems != null && maxItems !in 1..50) {
+            throw TriRpcException("INVALID_ARGUMENTS", "maxItems must be between 1 and 50")
+        }
         val initialDirectory = pickerInitialDirectory(initialPath, initialRoot)
         val settings = directoryPickerSettings(title)
         val pickerType = filePickerType(type, extensions)
-        val selected = when (mode ?: FsFilePickerMode.SINGLE) {
-            FsFilePickerMode.SINGLE -> listOfNotNull(
-                FileKit.openFilePicker(
-                    type = pickerType,
-                    directory = initialDirectory,
-                    dialogSettings = settings,
-                ),
-            )
+        val selected = fileSystemPlatform.runDialog {
+            fileSystemPlatform.prepareDialogs(context.runtime.platformContext)
+            when (mode ?: FsFilePickerMode.SINGLE) {
+                FsFilePickerMode.SINGLE -> listOfNotNull(
+                    FileKit.openFilePicker(
+                        type = pickerType,
+                        directory = initialDirectory,
+                        dialogSettings = settings,
+                    ),
+                )
 
-            FsFilePickerMode.MULTIPLE -> {
-                if (maxItems != null && maxItems !in 1..50) {
-                    throw TriRpcException("INVALID_ARGUMENTS", "maxItems must be between 1 and 50")
-                }
-                FileKit.openFilePicker(
+                FsFilePickerMode.MULTIPLE -> FileKit.openFilePicker(
                     type = pickerType,
                     mode = FileKitMode.Multiple(maxItems),
                     directory = initialDirectory,
@@ -117,12 +117,14 @@ internal class FileSystemService(
         initialRoot: String?,
         title: String?,
     ): FsRootInfo? = guarded {
-        fileSystemPlatform.prepareDialogs(context.runtime.platformContext)
         val initialDirectory = pickerInitialDirectory(initialPath, initialRoot)
-        val directory = FileKit.openDirectoryPicker(
-            directory = initialDirectory,
-            dialogSettings = directoryPickerSettings(title),
-        ) ?: return@guarded null
+        val directory = fileSystemPlatform.runDialog {
+            fileSystemPlatform.prepareDialogs(context.runtime.platformContext)
+            FileKit.openDirectoryPicker(
+                directory = initialDirectory,
+                dialogSettings = directoryPickerSettings(title),
+            )
+        } ?: return@guarded null
         registerPickedDirectory(directory)
     }
 
@@ -134,15 +136,17 @@ internal class FileSystemService(
         initialRoot: String?,
         title: String?,
     ): FsPickedFile? = guarded {
-        fileSystemPlatform.prepareDialogs(context.runtime.platformContext)
         val initialDirectory = pickerInitialDirectory(initialPath, initialRoot)
-        val file = FileKit.openFileSaver(
-            suggestedName = suggestedName,
-            defaultExtension = defaultExtension,
-            allowedExtensions = allowedExtensions?.takeIf { it.isNotEmpty() }?.toSet(),
-            directory = initialDirectory,
-            dialogSettings = directoryPickerSettings(title),
-        ) ?: return@guarded null
+        val file = fileSystemPlatform.runDialog {
+            fileSystemPlatform.prepareDialogs(context.runtime.platformContext)
+            FileKit.openFileSaver(
+                suggestedName = suggestedName,
+                defaultExtension = defaultExtension,
+                allowedExtensions = allowedExtensions?.takeIf { it.isNotEmpty() }?.toSet(),
+                directory = initialDirectory,
+                dialogSettings = directoryPickerSettings(title),
+            )
+        } ?: return@guarded null
         registerPickedFile(file)
     }
 

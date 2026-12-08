@@ -45,10 +45,14 @@ It generates the TypeScript client from the KSP schema, builds the npm package, 
 
 - [File System](/guide/fs) — FileKit-backed paths, metadata, binary/text IO, and pickers
 - [Clipboard](/guide/clipboard) — plain-text system clipboard access
+- [Deep Linking](/guide/deep-linking) — incoming link parsing, cold-start replay, and events
+- [Opener](/guide/opener) — browser, in-app browser, email, maps, phone, SMS, and app hints
 
 npm packages:
 
 ```bash
 npm install tri-plugin-fs
 npm install tri-plugin-clipboard
+npm install tri-plugin-deep-linking
+npm install tri-plugin-opener
 ```

@@ -24,5 +24,5 @@ features:
   - title: 类型安全 RPC
     details: 声明 @TriApi 接口，由 KSP 生成 Kotlin 适配器与 TypeScript 客户端。
   - title: 原生文件与对话框
-    details: 使用基于 FileKit 的 fs 插件和基于 Klip 的 clipboard 插件。
+    details: 通过类型安全插件使用 FileKit、cmp-clipboard、深度链接和 cmp-open-url。
 ---

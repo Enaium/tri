@@ -13,8 +13,9 @@ The `clipboard` plugin exposes plain-text access to the system clipboard.
 runtime.plugins.install(ClipboardPlugin())
 ```
 
-The system clipboard is created lazily from `TriRuntime.platformContext`, so an Android activity
-may be attached after plugin installation but before the first call.
+The plugin uses `ClipboardManager` from `io.github.mobilebytelabs:cmp-clipboard`. That library
+resolves its platform implementation itself, including Android's ContentProvider auto-init, so no
+Activity or platform context has to be attached.
 
 ## API
 
@@ -32,6 +33,5 @@ console.log(await hasText());
 | `writeText(text)` | writes the text |
 | `hasText()` | whether text is available |
 
-The plugin uses Klip and targets JVM, Android, macOS, Linux, MinGW, and iOS simulator/device
-targets supported by this repository. Linux clipboard access requires `wl-paste`/`wl-copy` on
-Wayland or `xclip` on X11.
+The plugin targets JVM, Android, macOS arm64, Linux x64/arm64, MinGW x64, and
+iOS device/simulator targets. Linux clipboard access requires `xclip` or `xsel`.

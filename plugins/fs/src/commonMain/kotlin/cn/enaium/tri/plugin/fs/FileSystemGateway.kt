@@ -76,6 +76,15 @@ internal interface FileSystemPlatform {
     suspend fun sizeRecursively(file: PlatformFile): Long
     suspend fun copy(source: PlatformFile, destination: PlatformFile, overwrite: Boolean)
     suspend fun move(source: PlatformFile, destination: PlatformFile)
+
+    /**
+     * Runs a native picker on the platform UI thread.
+     *
+     * Android's ActivityResult launch, iOS UIKit pickers, and macOS AppKit panels must be created
+     * on the main thread; FileKit does not dispatch those calls itself. This must wrap only the
+     * dialog, not general file I/O: iOS/macOS would block their main run loop.
+     */
+    suspend fun <T> runDialog(block: suspend () -> T): T = block()
 }
 
 internal expect val fileSystemPlatform: FileSystemPlatform

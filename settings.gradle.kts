@@ -29,6 +29,7 @@ include(
     ":tri-annotations",
     ":tri-core",
     ":tri-desktop",
+    ":tri-menu-bridge",
     ":tri-android",
     ":tri-ios",
     ":tri-codegen",
@@ -36,5 +37,7 @@ include(
     ":tri-gradle-plugin",
     ":plugins:fs",
     ":plugins:clipboard",
+    ":plugins:deep-linking",
+    ":plugins:opener",
 )
 

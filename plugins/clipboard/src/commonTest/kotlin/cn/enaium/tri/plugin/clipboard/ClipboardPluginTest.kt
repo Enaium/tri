@@ -23,7 +23,8 @@
 package cn.enaium.tri.plugin.clipboard
 
 import cn.enaium.tri.TriRuntime
-import klip.LocalClipboard
+import cn.enaium.tri.rpc.TriRpcException
+import com.mobilebytelabs.kmptoolkit.clipboard.testing.FakeClipboard
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -31,12 +32,13 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class ClipboardPluginTest {
     @Test
     fun readsWritesAndReportsText() = runTest {
         val runtime = TriRuntime()
-        runtime.plugins.install(ClipboardPlugin(LocalClipboard()))
+        runtime.plugins.install(ClipboardPlugin(FakeClipboard()))
 
         assertEquals(
             JsonNull,
@@ -65,6 +67,22 @@ class ClipboardPluginTest {
                 JsonArray(emptyList()),
             ).jsonPrimitive.content,
         )
+        runtime.close()
+    }
+
+    @Test
+    fun reportsRefusedWrites() = runTest {
+        val runtime = TriRuntime()
+        runtime.plugins.install(ClipboardPlugin(FakeClipboard(writable = false)))
+
+        val error = assertFailsWith<TriRpcException> {
+            runtime.rpc.dispatch(
+                "plugin.clipboard.writeText",
+                JsonArray(listOf(JsonPrimitive("blocked"))),
+            )
+        }
+        assertEquals("CLIPBOARD_ERROR", error.code)
+        assertEquals(JsonNull, runtime.rpc.dispatch("plugin.clipboard.readText", JsonArray(emptyList())))
         runtime.close()
     }
 }

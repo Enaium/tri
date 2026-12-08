@@ -49,8 +49,8 @@ The framework unifies only the parts that must be consistent across platforms:
   builds the frontend, and wires `cn.enaium.embedresource`.
 
 The current framework version is `0.1.0`. Plugin artifacts and their npm packages use independent
-`fs-plugin` and `clipboard-plugin` versions from `gradle/libs.versions.toml`; do not reuse the root
-project version for plugin publication.
+`fs-plugin`, `clipboard-plugin`, `deep-linking-plugin`, and `opener-plugin` versions from
+`gradle/libs.versions.toml`; do not reuse the root project version for plugin publication.
 
 ### Architecture
 
@@ -116,17 +116,20 @@ an asset catalog. The Gradle plugin must not fake them at runtime.
 | `tri-annotations` | `@TriApi` |
 | `tri-core` | Resources, RPC, events, JS bootstrap, `TriBridge`, `TriRuntime` |
 | `tri-desktop` | saucer-kmp JVM and Kotlin/Native adapter: window, custom scheme, messaging |
-| `tri-android` | `WebViewAssetLoader` + `WebMessageListener`, `TriAndroidActivity` |
-| `tri-ios` | `WKURLSchemeHandler` + `WKScriptMessageHandler`, `TriIosWebView` |
+| `tri-android` | `WebViewAssetLoader` + `WebMessageListener`, `TriAndroidActivity`, JS alert dialogs, back navigation |
+| `tri-ios` | `WKURLSchemeHandler` + `WKScriptMessageHandler`, `TriIosWebView`, JS alert dialogs, back gestures |
 | `tri-codegen` | Schema model, merge logic, TypeScript generator |
 | `tri-ksp` | Scans `@TriApi`, generates Kotlin adapters and schema |
 | `tri-gradle-plugin` | Merges schema, builds frontend, generates TypeScript, coordinates embedding, and packs plugin npm clients |
 | `plugins/fs` | FileKit-backed storage, metadata, FileKit-style operations, and file/directory dialogs |
-| `plugins/clipboard` | Plain-text system clipboard plugin |
+| `plugins/clipboard` | cmp-clipboard-backed plain-text system clipboard plugin |
+| `plugins/deep-linking` | cmp-deep-link-backed link intake, cold-start replay, and events |
+| `plugins/opener` | cmp-open-url-backed browser and native-app launching |
 | `document` | Bun-built VitePress 2 documentation site, English default with Chinese under `/zh/` |
 
-Bundled plugin artifacts are `cn.enaium.tri:tri-plugin-fs` and
-`cn.enaium.tri:tri-plugin-clipboard`. The plugin-packaging plugin is declared once as
+Bundled plugin artifacts are `cn.enaium.tri:tri-plugin-fs`,
+`cn.enaium.tri:tri-plugin-clipboard`, `cn.enaium.tri:tri-plugin-deep-linking`, and
+`cn.enaium.tri:tri-plugin-opener`. The plugin-packaging plugin is declared once as
 `tri-plugin` in the root `libs.versions.toml`, so plugin modules use
 `alias(libs.plugins.tri.plugin)`.
 
@@ -145,8 +148,9 @@ plugins {
 }
 ```
 
-It registers `syncPluginSchema`, `generatePluginNpm`, `npmBuild`, and `npmPackage`; plugin
-projects no longer repeat the npm task blocks. Defaults expect a `npm/` package next to the
+It registers `syncPluginSchema`, `generatePluginNpm`, `npmInstall`, `npmBuild`, `npmPackage`, and
+`publishNpm`;
+plugin projects no longer repeat the npm task blocks. Defaults expect a `npm/` package next to the
 project and the JVM KSP schema at
 `build/generated/ksp/jvm/jvmMain/resources/META-INF/tri/schema.json`. Override `npmDirectory`,
 `kspSchema`, or `npmExecutable` through the `triPluginNpm { }` extension when a plugin uses a
@@ -155,6 +159,11 @@ different layout. The root `buildSrc` loads this plugin from
 published `tri-gradle-plugin` contains the same plugin descriptor. TypeScript generation is a
 Kotlin Gradle task; it reads the KSP schema and package metadata and rejects a `package.json`
 version mismatch.
+
+`publishNpm` mirrors the sdl-kmp publishing setup: it reads `npm.publish.key` from
+`~/.gradle/gradle.properties` or `-Pnpm.publish.key=...`, writes an `.npmrc` that expands
+`NODE_AUTH_TOKEN`, and runs `npm publish --access public --tag latest`. The token is passed through
+the process environment and is never written to `package.json` or the tarball.
 
 Runtime extensions implement `TriPlugin` and are installed on `TriRuntime.plugins`:
 
@@ -245,33 +254,70 @@ file's parent directory as a picked root.
 | `plugin.clipboard.writeText` | `text` | null |
 | `plugin.clipboard.hasText` | none | boolean |
 
-It uses Klip. The clipboard is created lazily from `TriRuntime.platformContext`, so an Android
-Activity may be attached after plugin installation. The clipboard plugin targets `jvm`, Android,
-`macosArm64`, `linuxX64`, `mingwX64`, `iosArm64`, and `iosSimulatorArm64`; Klip does not publish
-`linuxArm64`, `iosX64`, or `macosX64` at the configured version. Linux clipboard access requires
-`wl-paste`/`wl-copy` on Wayland or `xclip` on X11.
+It uses `io.github.mobilebytelabs:cmp-clipboard`. `ClipboardManager` resolves the platform
+implementation itself, so no `TriRuntime.platformContext` is required; Android auto-initializes
+through the library's ContentProvider. The clipboard plugin targets `jvm`, Android, `macosArm64`,
+`linuxX64`, `linuxArm64`, `mingwX64`, `iosArm64`, and `iosSimulatorArm64`. Linux clipboard access requires
+`xclip` or `xsel`.
+
+`plugins/deep-linking` exposes cmp-deep-link to JavaScript:
+
+| RPC method | Arguments | Result |
+| --- | --- | --- |
+| `plugin.deep-linking.handle` | `uri` | parsed link |
+| `plugin.deep-linking.lastLink` | none | latest link or null |
+| `plugin.deep-linking.clear` | none | null |
+
+Each incoming link is also emitted as `plugin.deep-linking.link`, and the latest link is replayed
+during installation for cold starts. Android uses cmp-deep-link's ContentProvider and
+`ComponentActivity` lifecycle auto-init. iOS/macOS must forward `DeepLinkAppleHelper` callbacks;
+JVM/native desktop can call `DeepLinkHandler.handleLaunchArgs(args)` from `main`. The plugin targets
+the same eight targets as clipboard.
+
+`plugins/opener` exposes cmp-open-url to JavaScript:
+
+| RPC method | Arguments | Result |
+| --- | --- | --- |
+| `plugin.opener.openUrl` | `url` | boolean |
+| `plugin.opener.openInBrowser` | `url` | boolean |
+| `plugin.opener.openInApp` | `url` | boolean |
+| `plugin.opener.openWithApp` | `url`, `appHint?`, `packageName?` | result |
+| `plugin.opener.canOpen` | `url` | boolean |
+
+`OpenerAppHint` has `DEFAULT`, `BROWSER`, `EMAIL`, `MAPS`, `PHONE`, `SMS`, and `CUSTOM` values;
+`CUSTOM` requires `packageName` and is Android-only. The backend dispatches Android and iOS calls
+to the main thread. It targets the same eight targets as clipboard.
 
 Each plugin has an independent npm client package:
 
-| Plugin | npm package | Source |
+| Package | npm package | Source |
 | --- | --- | --- |
+| Built-in API | `tri-api` | `api/npm` |
 | fs | `tri-plugin-fs` | `plugins/fs/npm` |
 | clipboard | `tri-plugin-clipboard` | `plugins/clipboard/npm` |
+| deep-linking | `tri-plugin-deep-linking` | `plugins/deep-linking/npm` |
+| opener | `tri-plugin-opener` | `plugins/opener/npm` |
 
-Each npm package contains `schema.json` produced from the plugin's `@TriApi` interface, plus
+Built-in APIs use `tri-api` and import subpaths such as `tri-api/menu` and `tri-api/event`. `TriEvent` covers core `tri:insets`, `tri:menu`, and desktop window lifecycle events. Plugin-specific events stay in their plugin packages. The menu package talks to
+the reserved desktop RPC methods `menu.set` and `menu.clear` and merges root command items into an
+`Application` native submenu. Build it with `npm run build` in `api/npm`.
+
+Each plugin npm package contains `schema.json` produced from the plugin's `@TriApi` interface, plus
 checked-in TypeScript interfaces and RPC clients under `src/generated.ts`. Regenerate both from
 the Gradle task or from the npm package itself:
 
 ```bash
-./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm
-cd plugins/fs/npm && npm run check
-cd plugins/clipboard/npm && npm run check
+./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm \
+    :plugins:deep-linking:generatePluginNpm :plugins:opener:generatePluginNpm
+for plugin in fs clipboard deep-linking opener; do
+  (cd "plugins/$plugin/npm" && npm run check)
+done
 ```
 
 The `cn.enaium.tri.plugin` plugin's `generatePluginNpm` first copies the JVM KSP schema to
 `npm/schema.json`, then generates `src/generated.ts` with `TriPluginTypeScriptGenerator` from
-`tri-codegen`. `npmBuild` compiles the package to `dist`, and `npmPackage` runs `npm pack` after
-that build. Maven publication remains independent.
+`tri-codegen`. `npmBuild` compiles the package to `dist`, `npmPackage` runs `npm pack` after that
+build, and `publishNpm` publishes the built package. Maven publication remains independent.
 
 `npm run build` emits `dist/index.js` and `dist/index.d.ts` for publishing. The generated packages
 export named functions that call the global `tri` runtime attached by Tri:
@@ -279,10 +325,17 @@ export named functions that call the global `tri` runtime attached by Tri:
 ```ts
 import { writeString as writeFsString } from "tri-plugin-fs";
 import { writeText, readText } from "tri-plugin-clipboard";
+import { handle, lastLink, onDeepLink } from "tri-plugin-deep-linking";
+import { openUrl } from "tri-plugin-opener";
 
 await writeFsString("notes.txt", "hello");
 await writeText("copied");
 console.log(await readText());
+
+onDeepLink((link) => console.log(link.raw));
+await handle("myapp://product/42");
+console.log(await lastLink());
+await openUrl("https://github.com/Enaium/tri");
 ```
 
 No factory call is required; a missing runtime raises a clear error on first use.
@@ -334,9 +387,9 @@ After that, normal builds and IDE sync can include examples again.
 
 Every publishable module applies `com.vanniktech.maven.publish` and publishes to Maven Central
 under `cn.enaium.tri:<module>:<version>`; the Gradle plugin also publishes its marker. Framework
-modules use the root version, while `tri-plugin-fs` and `tri-plugin-clipboard` use the independent
-`fs-plugin` and `clipboard-plugin` catalog versions. The plugin supplies POM metadata, sources,
-javadoc, Gradle module metadata, and GPG signatures.
+modules use the root version, while each bundled plugin uses its independent catalog version:
+`fs-plugin`, `clipboard-plugin`, `deep-linking-plugin`, and `opener-plugin`. The plugin supplies
+POM metadata, sources, javadoc, Gradle module metadata, and GPG signatures.
 
 Use the same credentials as the other Enaium projects from `~/.gradle/gradle.properties`:
 
@@ -396,7 +449,7 @@ runtime.
 
 ### Quick Start
 
-Requirements: JDK 21, Node/npm, Xcode and XcodeGen for iOS, and the Android SDK for Android.
+Requirements: JDK 25, Node/npm, Xcode and XcodeGen for iOS, and the Android SDK for Android.
 
 ```bash
 ./gradlew publishToMavenLocal
@@ -543,7 +596,19 @@ fun main() {
 ```
 
 The desktop adapter is available for JVM and Kotlin/Native. macOS JVM requires
-`-XstartOnFirstThread` (configured by the examples). Native executables do not.
+`-XstartOnFirstThread` and `--enable-native-access=ALL-UNNAMED` (both configured by the examples). Native executables do not.
+For custom menus, `TriDesktopConfig.menu` or `setMenu` installs the supplied `TriMenu` on every
+desktop target. AppKit treats the first root submenu as the application menu, so callers must put
+it first; Windows and Linux show the root submenus directly. The `tri-menu-bridge` Kotlin/Native
+module owns the AppKit, Win32, and GTK4 implementations and exports a plain C ABI. It has no saucer
+dependency, avoiding duplicate Objective-C classes with saucer's JNI library. JVM loads the
+platform library through FFM (JDK 25); Kotlin/Native source sets reuse the same menu engines.
+Menu clicks are delivered through `TriDesktopApplication.MENU_EVENT` as `{"id":"..."}`. The menu is
+applied after `window.show()` so the platform window exists.
+
+Saucer's Cocoa `setAlwaysOnTop(false)` assigns `kCGNormalWindowLevelKey` (enum key 4) directly as
+the native window level, which floats the window. Tri leaves the native default level untouched
+when `alwaysOnTop` is false and only calls the setter for opt-in true.
 
 Android uses `TriAndroidActivity` for WebView lifecycle and exposes `configureWindow()` for
 application-specific native window code:
@@ -565,6 +630,14 @@ The example-only `ImmersiveTriActivity` implements fullscreen with `WindowCompat
 `WindowInsetsControllerCompat`, and display-cutout handling. That code deliberately lives in
 `examples`, not in `tri-android`, to demonstrate that native platform customization remains
 available. The Android application manifests use `NoActionBar.Fullscreen` themes.
+
+`TriAndroidActivity` calls AndroidX `enableEdgeToEdge()` so Android 15's targetSdk 35 enforcement
+is accepted rather than bypassed. The WebView remains full-window; system-bar and display-cutout
+insets are converted from density-independent pixels and published through
+`TriRuntime.insets`. JavaScript reads them with `await tri.system.getInsets()` and subscribes to
+the `tri:insets` event through `tri.system.onInsetsChange(handler)`. These values are CSS pixels;
+the WebView is intentionally not padded automatically. Inset values are currently supplied by the
+Android adapter; other targets report zero.
 
 iOS uses a UIKit scene shell:
 
@@ -784,7 +857,9 @@ Framework checks:
 ./gradlew :tri-core:jvmTest :tri-codegen:test :tri-ksp:compileKotlin :tri-gradle-plugin:jar
 ./gradlew :tri-android:compileAndroidMain :tri-ios:compileKotlinIosSimulatorArm64
 ./gradlew :plugins:fs:jvmTest :plugins:fs:compileAndroidMain \
-  :plugins:clipboard:jvmTest :plugins:clipboard:compileAndroidMain
+  :plugins:clipboard:jvmTest :plugins:clipboard:compileAndroidMain \
+  :plugins:deep-linking:jvmTest :plugins:deep-linking:compileAndroidMain \
+  :plugins:opener:jvmTest :plugins:opener:compileAndroidMain
 ./gradlew :plugins:fs:compileKotlinMacosArm64 \
   :plugins:fs:compileKotlinIosSimulatorArm64 \
   :plugins:fs:compileKotlinLinuxArm64 \
@@ -792,9 +867,21 @@ Framework checks:
   :plugins:clipboard:compileKotlinMacosArm64 \
   :plugins:clipboard:compileKotlinIosSimulatorArm64 \
   :plugins:clipboard:compileKotlinLinuxX64 \
-  :plugins:clipboard:compileKotlinMingwX64
+  :plugins:clipboard:compileKotlinLinuxArm64 \
+  :plugins:clipboard:compileKotlinMingwX64 \
+  :plugins:deep-linking:compileKotlinMacosArm64 \
+  :plugins:deep-linking:compileKotlinIosSimulatorArm64 \
+  :plugins:deep-linking:compileKotlinLinuxX64 \
+  :plugins:deep-linking:compileKotlinLinuxArm64 \
+  :plugins:deep-linking:compileKotlinMingwX64 \
+  :plugins:opener:compileKotlinMacosArm64 \
+  :plugins:opener:compileKotlinIosSimulatorArm64 \
+  :plugins:opener:compileKotlinLinuxX64 \
+  :plugins:opener:compileKotlinLinuxArm64 \
+  :plugins:opener:compileKotlinMingwX64
 ./gradlew :tri-desktop:compileKotlinMacosX64
-./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm
+./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm \
+  :plugins:deep-linking:generatePluginNpm :plugins:opener:generatePluginNpm
 (cd document && bun run build)
 ./gradlew :tri-desktop:compileKotlinJvm :tri-desktop:compileKotlinMacosArm64 \
   :tri-desktop:compileKotlinLinuxX64 :tri-desktop:compileKotlinMingwX64

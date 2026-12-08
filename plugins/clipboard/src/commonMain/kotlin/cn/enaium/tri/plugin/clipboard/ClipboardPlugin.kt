@@ -25,7 +25,8 @@ package cn.enaium.tri.plugin.clipboard
 import cn.enaium.tri.plugin.TriPlugin
 import cn.enaium.tri.plugin.TriPluginContext
 import cn.enaium.tri.rpc.TriRpcException
-import klip.Clipboard
+import com.mobilebytelabs.kmptoolkit.clipboard.Clipboard
+import com.mobilebytelabs.kmptoolkit.clipboard.ClipboardManager
 import kotlinx.coroutines.CancellationException
 
 /**
@@ -39,8 +40,10 @@ import kotlinx.coroutines.CancellationException
  * | `plugin.clipboard.writeText` | `text` | null |
  * | `plugin.clipboard.hasText` | none | boolean |
  *
- * The system clipboard is created lazily, so a platform host (an Activity on Android) may be set
- * after the plugin is installed but before the first RPC call.
+ * The backend is [ClipboardManager] from cmp-clipboard. That library resolves its platform
+ * implementation itself, so no Activity or platform context has to be attached first.
+ * cmp-clipboard's async forms dispatch to the main thread on Android, iOS and macOS, where
+ * ClipboardManager/UIPasteboard/NSPasteboard must be touched; the sync forms do not.
  */
 private class ClipboardOverride(val clipboard: Clipboard)
 
@@ -54,7 +57,7 @@ public class ClipboardPlugin private constructor(
     override val id: String = "clipboard"
 
     override fun install(context: TriPluginContext) {
-        val backend = ClipboardBackend(context, injectedClipboard?.clipboard)
+        val backend = ClipboardBackend(injectedClipboard?.clipboard ?: ClipboardManager())
         context.registerClipboardApi(backend)
     }
 
@@ -64,25 +67,29 @@ public class ClipboardPlugin private constructor(
 }
 
 private class ClipboardBackend(
-    private val context: TriPluginContext,
-    injectedClipboard: Clipboard?,
+    private val clipboard: Clipboard,
 ) : ClipboardApi {
-    private var clipboard: Clipboard? = injectedClipboard
-
     override suspend fun readText(): String? = guarded {
-        clipboard().entry()?.asText
+        clipboard.pasteAsync()
     }
 
     override suspend fun writeText(text: String) {
-        guarded { clipboard().set(text) }
+        guarded {
+            // cmp-clipboard reports refused writes with false rather than an exception.
+            if (!clipboard.copyAsync(text)) {
+                throw TriRpcException(
+                    code = "CLIPBOARD_ERROR",
+                    message = "The system clipboard rejected the write",
+                )
+            }
+        }
     }
 
     override suspend fun hasText(): Boolean = guarded {
-        clipboard().entry()?.asText != null
+        // The Clipboard interface only exposes hasText() synchronously. Reading the async value
+        // preserves the "contains text" result without touching the pasteboard off-main.
+        clipboard.pasteAsync() != null
     }
-
-    private fun clipboard(): Clipboard =
-        clipboard ?: platformClipboard(context.runtime.platformContext).also { clipboard = it }
 
     private suspend fun <T> guarded(block: suspend () -> T): T =
         try {
@@ -99,5 +106,3 @@ private class ClipboardBackend(
             )
         }
 }
-
-internal expect fun platformClipboard(host: Any?): Clipboard

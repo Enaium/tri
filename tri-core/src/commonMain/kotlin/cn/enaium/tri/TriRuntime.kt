@@ -60,6 +60,19 @@ public class TriRuntime(
     public val rpc: TriRpcRouter = TriRpcRouter()
     public val events: TriEventBus = TriEventBus(this.scope)
 
+    /**
+     * Insets reported to JavaScript as `tri.system.getInsets()`.
+     *
+     * Platform adapters update this value whenever system bars or cutouts change. Setting the
+     * same value twice does not emit another event.
+     */
+    public var insets: TriInsets = TriInsets.Zero
+        set(value) {
+            if (field == value) return
+            field = value
+            events.emit(INSETS_EVENT, value.toJson())
+        }
+
     /** Optional runtime extensions installed by the application. */
     public val plugins: TriPluginManager = TriPluginManager(this)
 
@@ -98,6 +111,7 @@ public class TriRuntime(
             config = config,
             json = json,
             scope = scope,
+            insets = { insets },
             ready = readyState,
         )
         this.bridge = bridge
@@ -107,6 +121,11 @@ public class TriRuntime(
         bridge.start()
 
         webView.load(config.devServerUrl ?: webView.entryUrl(config))
+    }
+
+    public companion object {
+        /** Built-in event emitted when [insets] changes. */
+        public const val INSETS_EVENT: String = "tri:insets"
     }
 
     override fun close() {

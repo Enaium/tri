@@ -22,6 +22,8 @@
 
 package cn.enaium.tri.desktop
 
+import cn.enaium.tri.menu.TriMenu
+
 /** Desktop-only window configuration. */
 public data class TriDesktopConfig(
     /** Platform application id (GTK application id on Linux). */
@@ -42,4 +44,6 @@ public data class TriDesktopConfig(
     public val devTools: Boolean = false,
     public val contextMenu: Boolean = false,
     public val quitOnLastWindowClosed: Boolean = true,
+    /** Installs this application-level menu on desktop targets. */
+    public val menu: TriMenu? = null,
 )

@@ -20,7 +20,9 @@ Tri 分为三层：Kotlin 运行时、平台 WebView 适配器和生成的前端
 | `tri-ksp` | 生成 Kotlin 适配器与 schema JSON |
 | `tri-gradle-plugin` | 前端任务、TypeScript 生成、插件 npm 打包 |
 | `plugins/fs` | 基于 FileKit 的文件系统插件 |
-| `plugins/clipboard` | 基于 Klip 的剪贴板插件 |
+| `plugins/clipboard` | 基于 cmp-clipboard 的剪贴板插件 |
+| `plugins/deep-linking` | 基于 cmp-deep-link 的深度链接插件 |
+| `plugins/opener` | 基于 cmp-open-url 的打开器插件 |
 
 ## 请求流程
 

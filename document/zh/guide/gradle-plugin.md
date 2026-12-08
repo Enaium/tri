@@ -48,5 +48,6 @@ plugins {
 }
 ```
 
-它提供 `syncPluginSchema`、`generatePluginNpm`、`npmBuild` 和 `npmPackage`。插件版本独立于
-框架版本。
+它提供 `syncPluginSchema`、`generatePluginNpm`、`npmBuild`、`npmPackage` 和 `publishNpm`。
+`publishNpm` 从 `~/.gradle/gradle.properties` 或 `-Pnpm.publish.key=...` 读取 token，并执行
+`npm publish --access public --tag latest`。插件版本独立于框架版本。

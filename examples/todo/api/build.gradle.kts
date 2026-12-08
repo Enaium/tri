@@ -9,7 +9,7 @@ plugins {
 
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 
     android {
         namespace = "cn.enaium.tri.examples.todo.api"
@@ -19,7 +19,7 @@ kotlin {
 
     jvm {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
+            jvmTarget.set(JvmTarget.JVM_25)
         }
     }
 

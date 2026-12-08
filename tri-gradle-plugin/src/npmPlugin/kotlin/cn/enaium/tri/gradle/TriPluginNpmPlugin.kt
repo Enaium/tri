@@ -22,6 +22,7 @@
 
 package cn.enaium.tri.gradle
 
+import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.file.DirectoryProperty
@@ -90,10 +91,21 @@ public class TriPluginNpmPlugin : Plugin<Project> {
             task.outputFile.set(extension.npmDirectory.file("src/generated.ts"))
         }
 
+        val installNpm = project.tasks.register(TASK_INSTALL, Exec::class.java) { task ->
+            task.group = "tri"
+            task.description = "Installs the plugin's npm package dependencies."
+            task.dependsOn(TASK_SYNC_SCHEMA)
+            task.workingDirectory.set(extension.npmDirectory)
+            task.doFirst { task.executable = extension.npmExecutable.get() }
+            task.args("install", "--no-audit", "--no-fund", "--no-package-lock")
+            task.inputs.file(extension.npmDirectory.file("package.json"))
+            task.outputs.dir(extension.npmDirectory.dir("node_modules"))
+        }
+
         val buildNpm = project.tasks.register(TASK_BUILD, Exec::class.java) { task ->
             task.group = "tri"
             task.description = "Builds the plugin npm package."
-            task.dependsOn(TASK_GENERATE)
+            task.dependsOn(TASK_GENERATE, installNpm)
             task.doFirst { task.executable = extension.npmExecutable.get() }
             task.args("run", "build")
             task.workingDirectory.set(extension.npmDirectory)
@@ -107,6 +119,29 @@ public class TriPluginNpmPlugin : Plugin<Project> {
             task.args("pack")
             task.workingDirectory.set(extension.npmDirectory)
         }
+
+        val npmPublishKey = project.providers.gradleProperty("npm.publish.key")
+        project.tasks.register(TASK_PUBLISH, Exec::class.java) { task ->
+            task.group = "publishing"
+            task.description = "Publishes the plugin npm package to the npm registry."
+            task.dependsOn(buildNpm)
+            task.workingDirectory.set(extension.npmDirectory)
+            task.doFirst {
+                val key = npmPublishKey.orNull?.takeIf { it.isNotBlank() }
+                    ?: throw GradleException(
+                        "npm.publish.key is not set: add it to ~/.gradle/gradle.properties " +
+                            "or pass -Pnpm.publish.key=<token>",
+                    )
+                // npm expands NODE_AUTH_TOKEN from the environment; keep the token
+                // out of package.json, the tarball, and Gradle's command line.
+                extension.npmDirectory.get().asFile.resolve(".npmrc").writeText(
+                    "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}\n",
+                )
+                task.environment("NODE_AUTH_TOKEN", key)
+                task.executable = extension.npmExecutable.get()
+            }
+            task.args("publish", "--access", "public", "--tag", "latest")
+        }
     }
 
     public companion object {
@@ -116,10 +151,16 @@ public class TriPluginNpmPlugin : Plugin<Project> {
         /** Task that regenerates the plugin TypeScript client. */
         public const val TASK_GENERATE: String = "generatePluginNpm"
 
+        /** Task that installs the npm package dependencies. */
+        public const val TASK_INSTALL: String = "npmInstall"
+
         /** Task that builds the npm package. */
         public const val TASK_BUILD: String = "npmBuild"
 
         /** Task that runs `npm pack`. */
         public const val TASK_PACKAGE: String = "npmPackage"
+
+        /** Task that publishes the npm package to the npm registry. */
+        public const val TASK_PUBLISH: String = "publishNpm"
     }
 }

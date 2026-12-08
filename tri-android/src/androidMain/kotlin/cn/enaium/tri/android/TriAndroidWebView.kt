@@ -22,8 +22,11 @@
 
 package cn.enaium.tri.android
 
+import android.app.AlertDialog
 import android.content.Context
 import android.net.Uri
+import android.webkit.JsResult
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -60,6 +63,7 @@ public class TriAndroidWebView(
     private var scriptHandler: ScriptHandler? = null
     private var bootstrap: String? = null
     private var fallbackInjection = false
+    private var alertDialog: AlertDialog? = null
 
     init {
         WebView.setWebContentsDebuggingEnabled(triConfig.debug)
@@ -67,6 +71,20 @@ public class TriAndroidWebView(
         view.settings.domStorageEnabled = true
         view.settings.allowFileAccess = false
         view.settings.allowContentAccess = false
+
+        // WebView ignores JavaScript alert() unless a WebChromeClient consumes the callback.
+        view.webChromeClient = object : WebChromeClient() {
+            override fun onJsAlert(
+                view: WebView?,
+                url: String?,
+                message: String?,
+                result: JsResult?,
+            ): Boolean {
+                if (view == null || result == null) return false
+                showAlert(view, message.orEmpty(), result)
+                return true
+            }
+        }
 
         view.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
@@ -142,7 +160,28 @@ public class TriAndroidWebView(
             runCatching { WebViewCompat.removeWebMessageListener(view, JS_OBJECT) }
         }
         messageListener = null
+        alertDialog?.dismiss()
+        alertDialog = null
         view.post { runCatching { view.destroy() } }
+    }
+
+    private fun showAlert(view: WebView, message: String, result: JsResult) {
+        val dialog = AlertDialog.Builder(view.context)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+            .setOnCancelListener { result.cancel() }
+            .create()
+        dialog.setOnDismissListener {
+            if (alertDialog === dialog) alertDialog = null
+        }
+        alertDialog = dialog
+        try {
+            dialog.show()
+        } catch (_: Throwable) {
+            // The host activity can be finishing; resolve the JS callback instead of crashing.
+            alertDialog = null
+            result.cancel()
+        }
     }
 
     private fun allowedOrigins(): Set<String> {

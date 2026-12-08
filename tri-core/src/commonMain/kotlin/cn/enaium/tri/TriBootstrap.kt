@@ -191,6 +191,14 @@ internal object TriBootstrap {
             });
           }
 
+          function getInsets() {
+            return invoke("system.getInsets");
+          }
+
+          function onInsetsChange(handler) {
+            return addListener("tri:insets", handler, false);
+          }
+
           function setDefaultTimeout(milliseconds) {
             if (typeof milliseconds !== "number" || milliseconds <= 0) {
               throw new TypeError("tri.setDefaultTimeout expects a positive number");
@@ -209,7 +217,11 @@ internal object TriBootstrap {
             emit: emit,
             listen: function (event, handler) { return addListener(event, handler, false); },
             once: function (event, handler) { return addListener(event, handler, true); },
-            setDefaultTimeout: setDefaultTimeout
+            setDefaultTimeout: setDefaultTimeout,
+            system: {
+              getInsets: getInsets,
+              onInsetsChange: onInsetsChange
+            }
           };
 
           Object.defineProperty(window.tri, "platform", {

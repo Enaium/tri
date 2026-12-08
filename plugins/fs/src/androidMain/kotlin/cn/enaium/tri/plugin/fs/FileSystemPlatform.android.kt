@@ -48,6 +48,8 @@ import io.github.vinceglb.filekit.sizeRecursively
 import io.github.vinceglb.filekit.write
 import io.github.vinceglb.filekit.writeString
 import io.github.vinceglb.filekit.dialogs.init
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.time.ExperimentalTime
 
 @OptIn(ExperimentalTime::class)
@@ -63,6 +65,9 @@ internal actual val fileSystemPlatform: FileSystemPlatform = object : FileSystem
             ?: error("FileKit dialogs require a ComponentActivity platformContext")
         FileKit.init(activity)
     }
+
+    override suspend fun <T> runDialog(block: suspend () -> T): T =
+        withContext(Dispatchers.Main) { block() }
 
     override fun root(area: FileSystemArea): PlatformFile = when (area) {
         FileSystemArea.FILES -> FileKit.filesDir

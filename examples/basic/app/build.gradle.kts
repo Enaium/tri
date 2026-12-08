@@ -15,7 +15,7 @@ plugins {
 
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 
     android {
         namespace = "cn.enaium.tri.examples.basic"
@@ -25,13 +25,17 @@ kotlin {
 
     jvm {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
+            jvmTarget.set(JvmTarget.JVM_25)
         }
 
         @OptIn(ExperimentalKotlinGradlePluginApi::class)
         mainRun {
             mainClass.set("cn.enaium.tri.examples.basic.DesktopKt")
         }
+    }
+
+    tasks.withType<JavaExec>().configureEach {
+        jvmArgs("--enable-native-access=ALL-UNNAMED")
     }
 
     macosArm64 {

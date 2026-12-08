@@ -12,11 +12,11 @@ plugins {
 version = libs.versions.clipboard.plugin.get()
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
 
     jvm {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
+            jvmTarget.set(JvmTarget.JVM_25)
         }
     }
 
@@ -28,6 +28,7 @@ kotlin {
 
     macosArm64()
     linuxX64()
+    linuxArm64()
     mingwX64()
     iosArm64()
     iosSimulatorArm64()
@@ -36,13 +37,11 @@ kotlin {
         commonMain.dependencies {
             api(projects.triCore)
             api(projects.triAnnotations)
-            implementation(libs.klip.api)
-            implementation(libs.klip.system)
+            implementation(libs.cmp.clipboard)
         }
         commonTest.dependencies {
             implementation(kotlin("test"))
             implementation(libs.kotlinx.coroutines.test)
-            implementation(libs.klip.local)
         }
     }
 }
@@ -52,6 +51,7 @@ dependencies {
     add("kspAndroid", projects.triKsp)
     add("kspMacosArm64", projects.triKsp)
     add("kspLinuxX64", projects.triKsp)
+    add("kspLinuxArm64", projects.triKsp)
     add("kspMingwX64", projects.triKsp)
     add("kspIosArm64", projects.triKsp)
     add("kspIosSimulatorArm64", projects.triKsp)

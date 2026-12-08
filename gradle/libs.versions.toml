@@ -9,10 +9,12 @@ webkit = "1.18.0"
 activity = "1.13.0"
 vanniktech = "0.37.0"
 filekit = "0.17.1"
-klip = "3.3.13"
+cmp = "3.5.43"
 # Plugin artifacts and npm packages are versioned independently from the framework.
 fs-plugin = "0.1.0"
 clipboard-plugin = "0.1.0"
+deep-linking-plugin = "0.1.0"
+opener-plugin = "0.1.0"
 
 [libraries]
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
@@ -24,9 +26,9 @@ androidx-activity = { module = "androidx.activity:activity", version.ref = "acti
 ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 filekit-core = { module = "io.github.vinceglb:filekit-core", version.ref = "filekit" }
 filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref = "filekit" }
-klip-api = { module = "tz.co.asoft:klip-api", version.ref = "klip" }
-klip-system = { module = "tz.co.asoft:klip-system", version.ref = "klip" }
-klip-local = { module = "tz.co.asoft:klip-local", version.ref = "klip" }
+cmp-clipboard = { module = "io.github.mobilebytelabs:cmp-clipboard", version.ref = "cmp" }
+cmp-deep-link = { module = "io.github.mobilebytelabs:cmp-deep-link", version.ref = "cmp" }
+cmp-open-url = { module = "io.github.mobilebytelabs:cmp-open-url", version.ref = "cmp" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

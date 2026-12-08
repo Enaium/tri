@@ -21,7 +21,9 @@ client.
 | `tri-ksp` | Generates Kotlin adapters and schema JSON |
 | `tri-gradle-plugin` | Frontend tasks, TypeScript generation, plugin npm packaging |
 | `plugins/fs` | FileKit-backed file-system plugin |
-| `plugins/clipboard` | Klip-backed clipboard plugin |
+| `plugins/clipboard` | cmp-clipboard-backed clipboard plugin |
+| `plugins/deep-linking` | cmp-deep-link-backed deep-link plugin |
+| `plugins/opener` | cmp-open-url-backed URL/opener plugin |
 
 ## Request flow
 

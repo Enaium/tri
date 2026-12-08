@@ -13,8 +13,8 @@ description: 读写系统剪贴板。
 runtime.plugins.install(ClipboardPlugin())
 ```
 
-系统剪贴板通过 `TriRuntime.platformContext` 延迟创建。因此 Android Activity 可以在插件安装
-之后、第一次调用之前附加。
+插件使用 `io.github.mobilebytelabs:cmp-clipboard` 的 `ClipboardManager`。该库会自行解析平台
+实现，包括 Android 的 ContentProvider 自动初始化，因此不需要先附加 Activity 或平台上下文。
 
 ## API
 
@@ -32,5 +32,5 @@ console.log(await hasText());
 | `writeText(text)` | 写入文本 |
 | `hasText()` | 是否存在文本 |
 
-插件使用 Klip，支持本仓库中的 JVM、Android、macOS、Linux、MinGW 以及 iOS 模拟器/设备目标。
-Linux 剪贴板在 Wayland 下需要 `wl-paste`/`wl-copy`，在 X11 下需要 `xclip`。
+插件支持 JVM、Android、macOS arm64、Linux x64/arm64、MinGW x64 以及 iOS 设备/模拟器目标。
+Linux 剪贴板需要 `xclip` 或 `xsel`。

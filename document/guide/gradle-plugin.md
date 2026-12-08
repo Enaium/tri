@@ -49,5 +49,7 @@ plugins {
 }
 ```
 
-It provides `syncPluginSchema`, `generatePluginNpm`, `npmBuild`, and `npmPackage`. Plugin
+It provides `syncPluginSchema`, `generatePluginNpm`, `npmBuild`, `npmPackage`, and `publishNpm`.
+`publishNpm` reads `npm.publish.key` from `~/.gradle/gradle.properties` or
+`-Pnpm.publish.key=...` and publishes with `npm publish --access public --tag latest`. Plugin
 versions are independent from the framework version.

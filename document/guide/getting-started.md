@@ -7,7 +7,7 @@ description: Create a Tri application and run it on your first platform.
 
 ## Requirements
 
-- JDK 21
+- JDK 25
 - Android SDK with compileSdk 37 for Android builds
 - Xcode for iOS builds
 - Node.js and npm for the frontend

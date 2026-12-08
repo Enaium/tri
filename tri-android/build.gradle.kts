@@ -5,7 +5,7 @@ plugins {
 }
 
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
     android {
         namespace = "cn.enaium.tri.android"
         compileSdk = 37

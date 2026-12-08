@@ -36,12 +36,12 @@ public object TriTypeScriptGenerator {
         "number", "string", "symbol", "type", "from", "of",
     )
     private val reservedMembers = setOf(
-        "invoke", "emit", "listen", "once", "setDefaultTimeout", "platform",
+        "invoke", "emit", "listen", "once", "setDefaultTimeout", "platform", "system",
     )
     private val reservedTypes = setOf(
-        "TriRuntime", "TriPlatform", "JsonValue", "Promise", "Record", "Array", "ReadonlyArray", "Partial",
-        "Required", "Pick", "Omit", "Exclude", "Extract", "ReturnType", "Parameters",
-        "unknown", "never", "object", "undefined",
+        "TriRuntime", "TriPlatform", "TriInsets", "TriSystem", "JsonValue", "Promise", "Record", "Array",
+        "ReadonlyArray", "Partial", "Required", "Pick", "Omit", "Exclude", "Extract", "ReturnType",
+        "Parameters", "unknown", "never", "object", "undefined",
     )
 
     public fun generate(schema: TriSchema): String {
@@ -57,6 +57,18 @@ public object TriTypeScriptGenerator {
                 "{ [key: string]: JsonValue };",
         )
         out.appendLine()
+        out.appendLine("export interface TriInsets {")
+        out.appendLine("  top: number;")
+        out.appendLine("  right: number;")
+        out.appendLine("  bottom: number;")
+        out.appendLine("  left: number;")
+        out.appendLine("}")
+        out.appendLine()
+        out.appendLine("export interface TriSystem {")
+        out.appendLine("  getInsets(): Promise<TriInsets>;")
+        out.appendLine("  onInsetsChange(handler: (insets: TriInsets) => void): () => void;")
+        out.appendLine("}")
+        out.appendLine()
         out.appendLine("export interface TriRuntime {")
         out.appendLine("  invoke<T = unknown>(method: string, args?: unknown[]): Promise<T>;")
         out.appendLine("  emit(event: string, payload?: unknown): void;")
@@ -64,6 +76,7 @@ public object TriTypeScriptGenerator {
         out.appendLine("  once(event: string, handler: (payload: unknown) => void): () => void;")
         out.appendLine("  setDefaultTimeout(milliseconds: number): void;")
         out.appendLine("  platform: TriPlatform;")
+        out.appendLine("  system: TriSystem;")
         out.appendLine("}")
         out.appendLine()
         out.appendLine("function runtime(): TriRuntime {")
@@ -107,6 +120,9 @@ public object TriTypeScriptGenerator {
         out.appendLine("  },")
         out.appendLine("  get platform(): TriPlatform {")
         out.appendLine("    return runtime().platform;")
+        out.appendLine("  },")
+        out.appendLine("  get system(): TriSystem {")
+        out.appendLine("    return runtime().system;")
         out.appendLine("  },")
 
         for (api in schema.apis) {

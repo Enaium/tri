@@ -37,9 +37,14 @@ import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLRequest
 import platform.Foundation.create
+import platform.UIKit.UIAlertAction
+import platform.UIKit.UIAlertActionStyleDefault
+import platform.UIKit.UIAlertController
+import platform.UIKit.UIAlertControllerStyleAlert
 import platform.UIKit.UIViewAutoresizingFlexibleHeight
 import platform.UIKit.UIViewAutoresizingFlexibleWidth
 import platform.UIKit.UIViewController
+import platform.WebKit.WKFrameInfo
 import platform.WebKit.WKScriptMessage
 import platform.WebKit.WKScriptMessageHandlerProtocol
 import platform.WebKit.WKURLSchemeHandlerProtocol
@@ -47,6 +52,7 @@ import platform.WebKit.WKURLSchemeTaskProtocol
 import platform.WebKit.WKUserContentController
 import platform.WebKit.WKUserScript
 import platform.WebKit.WKUserScriptInjectionTime
+import platform.WebKit.WKUIDelegateProtocol
 import platform.WebKit.WKWebView
 import platform.WebKit.WKWebViewConfiguration
 import platform.darwin.NSObject
@@ -58,7 +64,7 @@ import platform.darwin.dispatch_get_main_queue
  *
  * Resources are served through a `WKURLSchemeHandler` registered for [TriConfig.scheme], messages
  * arrive through `WKScriptMessageHandler`. The webview is added to the controller's view and
- * resized automatically.
+ * resized automatically. Back/forward edge-swipe navigation is enabled.
  *
  * Create this on the main thread, call [TriRuntime.start], then load normally.
  */
@@ -72,6 +78,7 @@ public class TriIosWebView(
     private val messageHandler = ScriptMessageHandler { message ->
         onMessage?.invoke(message)
     }
+    private val alertDelegate = AlertUIDelegate()
     private val schemeHandler = SchemeHandler(resources, triConfig.debug)
     private val configuration = WKWebViewConfiguration().apply {
         userContentController = contentController
@@ -88,6 +95,10 @@ public class TriIosWebView(
 
     init {
         contentController.addScriptMessageHandler(messageHandler, name = MESSAGE_HANDLER)
+        // WKWebView ignores alert() without a UIDelegate; keep the delegate strongly referenced.
+        webView.UIDelegate = alertDelegate
+        // Enable the standard iOS edge-swipe history gesture.
+        webView.allowsBackForwardNavigationGestures = true
         webView.autoresizingMask =
             UIViewAutoresizingFlexibleWidth or UIViewAutoresizingFlexibleHeight
         viewController.view.addSubview(webView)
@@ -128,6 +139,7 @@ public class TriIosWebView(
         closed = true
         onMain {
             contentController.removeScriptMessageHandlerForName(MESSAGE_HANDLER)
+            webView.UIDelegate = null
             webView.stopLoading()
             webView.removeFromSuperview()
         }
@@ -135,6 +147,46 @@ public class TriIosWebView(
 
     private fun onMain(block: () -> Unit) {
         dispatch_async(dispatch_get_main_queue(), block)
+    }
+}
+
+/**
+ * Presents JavaScript `alert()` messages with a native `UIAlertController`.
+ *
+ * WKWebView's `UIDelegate` is weak, so [TriIosWebView] keeps this instance alive. The completion
+ * handler must run exactly once; it is called from the OK action, or immediately when no view
+ * controller is available to present the alert.
+ */
+@OptIn(ExperimentalForeignApi::class)
+private class AlertUIDelegate : NSObject(), WKUIDelegateProtocol {
+    @ObjCSignatureOverride
+    override fun webView(
+        webView: WKWebView,
+        runJavaScriptAlertPanelWithMessage: String,
+        initiatedByFrame: WKFrameInfo,
+        completionHandler: () -> Unit,
+    ) {
+        val root = webView.window?.rootViewController
+        if (root == null) {
+            completionHandler()
+            return
+        }
+        var controller: UIViewController = root
+        while (true) {
+            controller = controller.presentedViewController ?: break
+        }
+
+        val alert = UIAlertController.alertControllerWithTitle(
+            webView.title?.takeIf { it.isNotBlank() } ?: "JavaScript",
+            runJavaScriptAlertPanelWithMessage,
+            UIAlertControllerStyleAlert,
+        )
+        alert.addAction(
+            UIAlertAction.actionWithTitle("OK", UIAlertActionStyleDefault) {
+                completionHandler()
+            },
+        )
+        controller.presentViewController(alert, animated = true, completion = null)
     }
 }
 

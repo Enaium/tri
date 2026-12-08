@@ -7,7 +7,7 @@ description: 创建 Tri 应用并在第一个平台运行。
 
 ## 环境要求
 
-- JDK 21
+- JDK 25
 - Android 构建需要 compileSdk 37 的 Android SDK
 - iOS 构建需要 Xcode
 - 前端需要 Node.js 和 npm

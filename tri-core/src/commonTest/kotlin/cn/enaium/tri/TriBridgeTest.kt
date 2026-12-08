@@ -136,6 +136,34 @@ class TriBridgeTest {
     }
 
     @Test
+    fun systemInsetsAreExposedToJavaScript() = runBlocking {
+        runtime.insets = TriInsets(top = 24.0, right = 3.0, bottom = 48.0, left = 4.0)
+        runtime.start(fake)
+        fake.receive("""{"v":1,"type":"ready"}""")
+        withTimeout(5_000) { runtime.ready.first { it } }
+
+        val insetsEvent = nextMessage()
+        assertEquals("event", insetsEvent["type"]?.jsonPrimitive?.content)
+        assertEquals(TriRuntime.INSETS_EVENT, insetsEvent["event"]?.jsonPrimitive?.content)
+        val eventPayload = insetsEvent["payload"]?.jsonObject
+        assertEquals(24.0, eventPayload?.get("top")?.jsonPrimitive?.content?.toDouble())
+
+        fake.receive(
+            """{"v":1,"type":"invoke","id":"i1","method":"system.getInsets","args":[]}""",
+        )
+        val response = nextMessage()
+        assertEquals("result", response["type"]?.jsonPrimitive?.content)
+        assertEquals("i1", response["id"]?.jsonPrimitive?.content)
+        val result = response["result"]?.jsonObject
+        assertEquals(24.0, result?.get("top")?.jsonPrimitive?.content?.toDouble())
+        assertEquals(3.0, result?.get("right")?.jsonPrimitive?.content?.toDouble())
+        assertEquals(48.0, result?.get("bottom")?.jsonPrimitive?.content?.toDouble())
+        assertEquals(4.0, result?.get("left")?.jsonPrimitive?.content?.toDouble())
+
+        runtime.close()
+    }
+
+    @Test
     fun javascriptEventReachesKotlinListener() = runBlocking {
         runtime.start(fake)
         fake.receive("""{"v":1,"type":"ready"}""")

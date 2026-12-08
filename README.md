@@ -15,7 +15,11 @@ Tri is a Kotlin Multiplatform WebView application framework. Write business logi
 - Kotlin API declarations generate TypeScript clients and type definitions
 - Embedded binary resources, type-safe RPC, and bidirectional events
 - Native platform code remains customizable: activities, view controllers, windows, and system UI behavior stay under application control
-- Extensible runtime plugins with namespaced RPC/events; bundled fs and clipboard plugins cover FileKit-style storage and file/directory dialogs plus native clipboard access, with typed npm clients
+- Native JavaScript `alert()` dialogs plus WebView history back handling on Android and iOS
+- Built-in TypeScript APIs, including `tri-api/menu` and `tri-api/event`, backed by native runtime capabilities
+- Native desktop menus: AppKit on macOS, Win32 on Windows, and GTK4 on Linux, for both JVM and Kotlin/Native
+- Android 15 edge-to-edge support with native system insets exposed to JavaScript
+- Extensible runtime plugins with namespaced RPC/events; bundled fs, clipboard, deep-linking, and opener plugins cover storage and pickers, native clipboard access, incoming deep links, and URL/app launching, with typed npm clients
 
 ## Examples
 
@@ -34,10 +38,17 @@ tasks from the Tri Gradle plugin.
 ```ts
 import { readText, writeText } from "tri-plugin-clipboard";
 import { openDirectoryPicker, walk } from "tri-plugin-fs";
+import { handle, lastLink, onDeepLink } from "tri-plugin-deep-linking";
+import { openUrl } from "tri-plugin-opener";
 
 await writeText("hello");
 const root = await openDirectoryPicker();
 if (root) console.log(await walk("", null, root.id));
+
+onDeepLink((link) => console.log(link.raw));
+await handle("myapp://product/42");
+console.log(await lastLink());
+await openUrl("https://github.com/Enaium/tri");
 ```
 
 ## Platforms
@@ -56,6 +67,8 @@ The framework version is `0.1.0`. Plugin versions are independent.
 | --- | --- | --- | --- |
 | fs | `tri-plugin-fs` | `tri-plugin-fs` | `0.1.0` |
 | clipboard | `tri-plugin-clipboard` | `tri-plugin-clipboard` | `0.1.0` |
+| deep-linking | `tri-plugin-deep-linking` | `tri-plugin-deep-linking` | `0.1.0` |
+| opener | `tri-plugin-opener` | `tri-plugin-opener` | `0.1.0` |
 
 ## Documentation
 

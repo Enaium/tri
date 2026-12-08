@@ -1,0 +1,132 @@
+{
+    "version": 1,
+    "apis": [
+        {
+            "name": "OpenerApi",
+            "client": "opener",
+            "rpcPrefix": "plugin.opener",
+            "methods": [
+                {
+                    "name": "canOpen",
+                    "params": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "optional": false
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "openInApp",
+                    "params": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "optional": false
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "openInBrowser",
+                    "params": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "optional": false
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "openUrl",
+                    "params": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "optional": false
+                        }
+                    ],
+                    "returnType": "boolean"
+                },
+                {
+                    "name": "openWithApp",
+                    "params": [
+                        {
+                            "name": "url",
+                            "type": "string",
+                            "optional": false
+                        },
+                        {
+                            "name": "appHint",
+                            "type": "OpenerAppHint | null",
+                            "optional": true
+                        },
+                        {
+                            "name": "packageName",
+                            "type": "string | null",
+                            "optional": true
+                        }
+                    ],
+                    "returnType": "OpenerResult"
+                }
+            ]
+        }
+    ],
+    "types": [
+        {
+            "kotlinName": "cn.enaium.tri.plugin.opener.OpenerAppHint",
+            "name": "OpenerAppHint",
+            "kind": "enum",
+            "typeParameters": [],
+            "values": [
+                "DEFAULT",
+                "BROWSER",
+                "EMAIL",
+                "MAPS",
+                "PHONE",
+                "SMS",
+                "CUSTOM"
+            ],
+            "properties": [],
+            "discriminator": null,
+            "variants": []
+        },
+        {
+            "kotlinName": "cn.enaium.tri.plugin.opener.OpenerResult",
+            "name": "OpenerResult",
+            "kind": "interface",
+            "typeParameters": [],
+            "values": [],
+            "properties": [
+                {
+                    "name": "status",
+                    "type": "OpenerStatus",
+                    "optional": false
+                },
+                {
+                    "name": "message",
+                    "type": "string | null",
+                    "optional": true
+                }
+            ],
+            "discriminator": null,
+            "variants": []
+        },
+        {
+            "kotlinName": "cn.enaium.tri.plugin.opener.OpenerStatus",
+            "name": "OpenerStatus",
+            "kind": "enum",
+            "typeParameters": [],
+            "values": [
+                "SUCCESS",
+                "NO_HANDLER",
+                "ERROR"
+            ],
+            "properties": [],
+            "discriminator": null,
+            "variants": []
+        }
+    ]
+}
