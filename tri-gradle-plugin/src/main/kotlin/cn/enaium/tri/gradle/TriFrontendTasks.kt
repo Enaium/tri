@@ -35,6 +35,7 @@ import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
+import java.io.File
 import javax.inject.Inject
 
 /** Runs a frontend package-manager command. */
@@ -55,9 +56,19 @@ public abstract class TriFrontendExecTask : DefaultTask() {
     public fun run() {
         val directory = workingDirectory.get().asFile
         check(directory.isDirectory) { "tri: frontend directory does not exist: $directory" }
+        val command = executable.get()
         execOperations.exec { spec ->
             spec.workingDir(directory)
-            spec.commandLine(executable.get(), *arguments.get().toTypedArray())
+            // npm and friends are often scripts with `#!/usr/bin/env node`; keep their install
+            // directory on PATH so the shebang can find node even when the Gradle daemon cannot.
+            val commandFile = File(command)
+            if (commandFile.isAbsolute) {
+                val directories = linkedSetOf(commandFile.parentFile.absolutePath)
+                commandFile.canonicalFile.parentFile?.let { directories.add(it.absolutePath) }
+                System.getenv("PATH")?.takeIf { it.isNotEmpty() }?.let { directories.add(it) }
+                spec.environment("PATH", directories.joinToString(File.pathSeparator))
+            }
+            spec.commandLine(command, *arguments.get().toTypedArray())
         }
     }
 }

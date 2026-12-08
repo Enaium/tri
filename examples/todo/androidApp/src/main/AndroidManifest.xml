@@ -5,18 +5,23 @@
         android:allowBackup="false"
         android:label="Tri Todo"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar.Fullscreen"
         android:usesCleartextTraffic="true">
 
         <activity
-            android:name="cn.enaium.tri.examples.todo.TodoActivity"
-            android:configChanges="orientation|screenSize|keyboardHidden"
-            android:exported="true">
+            android:name="cn.enaium.tri.examples.todo.EngineChooserActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name="cn.enaium.tri.examples.todo.TodoActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="false" />
     </application>
 
 </manifest>

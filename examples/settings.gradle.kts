@@ -12,6 +12,7 @@ dependencyResolutionManagement {
         mavenLocal()
         google()
         mavenCentral()
+        maven("https://maven.mozilla.org/maven2")
     }
 }
 
@@ -26,4 +27,6 @@ include(
     ":todo:api",
     ":todo:app",
     ":todo:androidApp",
+    ":tiny:app",
+    ":tiny:androidApp",
 )

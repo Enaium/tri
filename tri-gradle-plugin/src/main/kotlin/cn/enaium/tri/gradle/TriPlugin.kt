@@ -24,6 +24,7 @@ package cn.enaium.tri.gradle
 
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import java.io.File
 
 /**
  * Wires frontend builds, KSP schema aggregation and TypeScript generation into a Gradle project.
@@ -51,13 +52,7 @@ public class TriPlugin : Plugin<Project> {
         val windows = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
         frontend.executable.convention(
             frontend.packageManager.map { manager ->
-                when (manager) {
-                    "npm" -> if (windows) "npm.cmd" else "npm"
-                    "pnpm" -> if (windows) "pnpm.cmd" else "pnpm"
-                    "yarn" -> if (windows) "yarn.cmd" else "yarn"
-                    "bun" -> if (windows) "bun.exe" else "bun"
-                    else -> manager
-                }
+                resolvePackageManager(manager, windows)
             },
         )
         frontend.installArguments.convention(
@@ -208,4 +203,34 @@ public class TriPlugin : Plugin<Project> {
                     !it.contains("Metadata")
             }.firstOrNull()
     }
+}
+
+/**
+ * Finds the package manager without relying on the PATH inherited by the Gradle daemon.
+ * IDEs often launch Gradle with a PATH that omits Homebrew or Node version-manager shims.
+ */
+private fun resolvePackageManager(manager: String, windows: Boolean): String {
+    val names = when (manager) {
+        "npm" -> if (windows) listOf("npm.cmd", "npm.exe") else listOf("npm")
+        "pnpm" -> if (windows) listOf("pnpm.cmd", "pnpm.exe") else listOf("pnpm")
+        "yarn" -> if (windows) listOf("yarn.cmd", "yarn.exe") else listOf("yarn")
+        "bun" -> if (windows) listOf("bun.exe", "bun.cmd") else listOf("bun")
+        else -> return manager
+    }
+
+    val home = System.getProperty("user.home")
+    val directories = buildList {
+        addAll(System.getenv("PATH").orEmpty().split(File.pathSeparatorChar))
+        add("/opt/homebrew/bin")
+        add("/usr/local/bin")
+        add("$home/.local/bin")
+        add("$home/bin")
+        if (windows) add("C:\\Program Files\\nodejs")
+    }.filter { it.isNotBlank() }
+
+    return directories.asSequence()
+        .flatMap { directory -> names.asSequence().map { File(directory, it) } }
+        .firstOrNull { it.isFile && it.canExecute() }
+        ?.absolutePath
+        ?: names.first()
 }

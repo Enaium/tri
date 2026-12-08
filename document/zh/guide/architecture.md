@@ -14,7 +14,7 @@ Tri 分为三层：Kotlin 运行时、平台 WebView 适配器和生成的前端
 | `tri-annotations` | `@TriApi` 标记 |
 | `tri-core` | 资源管理、RPC 路由、事件、桥接协议、插件管理 |
 | `tri-desktop` | 基于 Saucer 的 JVM 与 Kotlin/Native 桌面适配器 |
-| `tri-android` | AndroidX WebKit 适配器与 Activity 辅助类 |
+| `tri-android` | 可插拔 Android WebView 策略（默认系统 WebView，可选 GeckoView）与 Activity 辅助类 |
 | `tri-ios` | `WKURLSchemeHandler` 与 `WKScriptMessageHandler` 适配器 |
 | `tri-codegen` | Schema 合并与 TypeScript 生成 |
 | `tri-ksp` | 生成 Kotlin 适配器与 schema JSON |

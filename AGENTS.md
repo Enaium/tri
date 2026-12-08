@@ -117,7 +117,7 @@ an asset catalog. The Gradle plugin must not fake them at runtime.
 | `tri-annotations` | `@TriApi` |
 | `tri-core` | Resources, RPC, events, JS bootstrap, `TriBridge`, `TriRuntime` |
 | `tri-desktop` | saucer-kmp JVM and Kotlin/Native adapter: window, custom scheme, messaging |
-| `tri-android` | `WebViewAssetLoader` + `WebMessageListener`, `TriAndroidActivity`, JS alert dialogs, back navigation |
+| `tri-android` | System WebView and optional GeckoView strategies, `TriAndroidActivity`, JS alert dialogs, back navigation |
 | `tri-ios` | `WKURLSchemeHandler` + `WKScriptMessageHandler`, `TriIosWebView`, JS alert dialogs, back gestures |
 | `tri-codegen` | Schema model, merge logic, TypeScript generator |
 | `tri-ksp` | Scans `@TriApi`, generates Kotlin adapters and schema |
@@ -632,8 +632,16 @@ Saucer's Cocoa `setAlwaysOnTop(false)` assigns `kCGNormalWindowLevelKey` (enum k
 the native window level, which floats the window. Tri leaves the native default level untouched
 when `alwaysOnTop` is false and only calls the setter for opt-in true.
 
-Android uses `TriAndroidActivity` for WebView lifecycle and exposes `configureWindow()` for
-application-specific native window code:
+Android uses `TriAndroidActivity` for WebView lifecycle. It constructs a
+`TriAndroidWebViewStrategy` through `createWebView`; the default uses AndroidX
+`WebViewAssetLoader`/`WebMessageListener`. `GeckoViewTriWebView` is an opt-in alternative that
+uses GeckoView through a compileOnly API dependency and loads the frontend as a built-in
+WebExtension from `assets/tri-gecko/`. The extension uses a native message port for the Tri
+bridge and `WebExtension.MetaData.baseUrl` to locate its loader page. `tri-android` declares
+GeckoView only as `compileOnly`; applications add the ABI artifact and copy the frontend into
+that asset directory. `GeckoViewContentProtocolHandler` is internal and does not expose custom
+resource protocols.
+`configureWindow()` remains available for application-specific native window code:
 
 ```kotlin
 class BasicActivity : ImmersiveTriActivity() {

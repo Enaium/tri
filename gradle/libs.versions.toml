@@ -10,6 +10,7 @@ activity = "1.13.0"
 vanniktech = "0.37.0"
 filekit = "0.17.1"
 cmp = "3.5.43"
+geckoview = "162.0.20261204170453"
 # Plugin artifacts and npm packages are versioned independently from the framework.
 fs-plugin = "0.1.0"
 clipboard-plugin = "0.1.0"
@@ -30,6 +31,7 @@ filekit-dialogs = { module = "io.github.vinceglb:filekit-dialogs", version.ref =
 cmp-clipboard = { module = "io.github.mobilebytelabs:cmp-clipboard", version.ref = "cmp" }
 cmp-deep-link = { module = "io.github.mobilebytelabs:cmp-deep-link", version.ref = "cmp" }
 cmp-open-url = { module = "io.github.mobilebytelabs:cmp-open-url", version.ref = "cmp" }
+geckoview = { module = "org.mozilla.geckoview:geckoview", version.ref = "geckoview" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }

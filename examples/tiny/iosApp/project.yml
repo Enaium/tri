@@ -1,0 +1,26 @@
+name: TinyApp
+options:
+  bundleIdPrefix: cn.enaium.tri.examples
+  deploymentTarget:
+    iOS: "16.0"
+targets:
+  TinyApp:
+    type: application
+    platform: iOS
+    sources: [Sources]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: cn.enaium.tri.examples.tiny
+        PRODUCT_MODULE_NAME: TinyApp
+        INFOPLIST_FILE: Info.plist
+        FRAMEWORK_SEARCH_PATHS: "$(inherited) $(SRCROOT)/../app/build/bin/iosSimulatorArm64/debugFramework"
+        OTHER_LDFLAGS: "$(inherited) -framework Tiny -framework UIKit -framework WebKit -framework Foundation"
+        CODE_SIGNING_ALLOWED: "NO"
+        CODE_SIGNING_REQUIRED: "NO"
+        ONLY_ACTIVE_ARCH: "YES"
+        ARCHS: arm64
+schemes:
+  TinyApp:
+    build:
+      targets:
+        TinyApp: all

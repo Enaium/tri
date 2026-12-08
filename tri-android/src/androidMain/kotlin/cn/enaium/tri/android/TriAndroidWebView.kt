@@ -36,7 +36,6 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import cn.enaium.tri.TriConfig
-import cn.enaium.tri.TriWebView
 import cn.enaium.tri.resource.TriResourceManager
 import java.io.ByteArrayInputStream
 
@@ -51,8 +50,8 @@ public class TriAndroidWebView(
     context: Context,
     public val triConfig: TriConfig,
     private val resources: TriResourceManager,
-) : TriWebView {
-    public val view: WebView = WebView(context)
+) : TriAndroidWebViewStrategy {
+    override val view: WebView = WebView(context)
 
     private val assetLoader: WebViewAssetLoader = WebViewAssetLoader.Builder()
         .setDomain(triConfig.androidAssetDomain)
@@ -64,6 +63,7 @@ public class TriAndroidWebView(
     private var bootstrap: String? = null
     private var fallbackInjection = false
     private var alertDialog: AlertDialog? = null
+    private var closed = false
 
     init {
         WebView.setWebContentsDebuggingEnabled(triConfig.debug)
@@ -106,6 +106,13 @@ public class TriAndroidWebView(
                 }
             }
         }
+    }
+
+    override val canGoBack: Boolean
+        get() = view.canGoBack()
+
+    override fun goBack() {
+        view.goBack()
     }
 
     override fun installBootstrap(script: String) {
@@ -154,6 +161,8 @@ public class TriAndroidWebView(
         "https://${config.androidAssetDomain}/${config.entry}"
 
     override fun close() {
+        if (closed) return
+        closed = true
         scriptHandler?.remove()
         scriptHandler = null
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {

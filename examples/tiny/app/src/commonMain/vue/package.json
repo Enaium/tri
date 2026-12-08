@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "build": "vite build --outDir ../resources --emptyOutDir"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}

@@ -10,6 +10,9 @@ kotlin {
         namespace = "cn.enaium.tri.android"
         compileSdk = 37
         minSdk = 24
+        androidResources {
+            enable = true
+        }
     }
 
     sourceSets {
@@ -17,7 +20,15 @@ kotlin {
             api(projects.triCore)
             api(libs.androidx.activity)
             implementation(libs.androidx.webkit)
+            // Optional at runtime; applications that select GeckoViewTriWebView add the real ABI.
+            compileOnly(libs.geckoview)
         }
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addStaticSourceDirectory("src/androidMain/assets")
     }
 }
 
@@ -33,7 +44,7 @@ mavenPublishing {
 
     pom {
         name.set("tri-android")
-        description.set("Tri Android runtime backed by AndroidX WebKit.")
+        description.set("Tri Android runtime with system WebView and optional GeckoView strategies.")
         url.set("https://github.com/Enaium/tri")
         inceptionYear.set("2026")
 

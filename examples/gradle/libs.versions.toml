@@ -7,12 +7,14 @@ embed = "1.1.1"
 coroutines = "1.11.0"
 serialization = "1.13.0"
 androidx-core = "1.18.0"
+geckoview = "162.0.20261204170453"
 
 [libraries]
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 androidx-core = { module = "androidx.core:core", version.ref = "androidx-core" }
+geckoview = { module = "org.mozilla.geckoview:geckoview", version.ref = "geckoview" }
 tri-annotations = { module = "cn.enaium.tri:tri-annotations", version.ref = "tri" }
 tri-core = { module = "cn.enaium.tri:tri-core", version.ref = "tri" }
 tri-desktop = { module = "cn.enaium.tri:tri-desktop", version.ref = "tri" }

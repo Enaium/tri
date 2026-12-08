@@ -15,7 +15,7 @@ client.
 | `tri-annotations` | `@TriApi` marker |
 | `tri-core` | Resource manager, RPC router, events, bridge protocol, plugin manager |
 | `tri-desktop` | Saucer-backed JVM and Kotlin/Native desktop adapter |
-| `tri-android` | AndroidX WebKit adapter and activity helper |
+| `tri-android` | Pluggable Android WebView strategies (system default, optional GeckoView) and activity helper |
 | `tri-ios` | `WKURLSchemeHandler` and `WKScriptMessageHandler` adapter |
 | `tri-codegen` | Schema merge and TypeScript generation |
 | `tri-ksp` | Generates Kotlin adapters and schema JSON |

@@ -11,6 +11,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // compileOnly only: the GeckoView Android strategy is opt-in and not a runtime dependency.
+        maven("https://maven.mozilla.org/maven2")
     }
 }
 

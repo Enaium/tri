@@ -32,11 +32,11 @@ import cn.enaium.tri.TriInsets
 import cn.enaium.tri.TriRuntime
 
 /**
- * Activity wrapper that owns a [TriRuntime] and a [TriAndroidWebView].
+ * Activity wrapper that owns a [TriRuntime] and a [TriAndroidWebViewStrategy].
  *
  * Subclasses provide the runtime configuration/resources ([createRuntime]), may customize the
- * native window in [configureWindow], and register APIs in [configure]. Content-view wiring,
- * webview bootstrap and teardown are handled here.
+ * native window in [configureWindow], choose an engine in [createWebView], and register APIs in
+ * [configure]. Content-view wiring, webview bootstrap and teardown are handled here.
  *
  * Platform-specific window behavior (immersive fullscreen, keeping the screen on, cutout mode,
  * etc.) intentionally stays in application code via [configureWindow], so applications can still
@@ -51,7 +51,7 @@ import cn.enaium.tri.TriRuntime
  */
 public abstract class TriAndroidActivity : ComponentActivity() {
     private var runtime: TriRuntime? = null
-    private var webView: TriAndroidWebView? = null
+    private var webView: TriAndroidWebViewStrategy? = null
 
     /** Creates the runtime with application resources and configuration. */
     protected abstract fun createRuntime(): TriRuntime
@@ -72,6 +72,13 @@ public abstract class TriAndroidActivity : ComponentActivity() {
     protected open fun configure(runtime: TriRuntime) {
     }
 
+    /**
+     * Chooses the Android webview engine. The default is the system WebView; return
+     * [GeckoViewTriWebView] to opt into GeckoView after adding GeckoView to the application.
+     */
+    protected open fun createWebView(runtime: TriRuntime): TriAndroidWebViewStrategy =
+        TriAndroidWebView(this, runtime.config, runtime.resources)
+
     final override fun onCreate(savedInstanceState: Bundle?) {
         // Android 15 enforces edge-to-edge for targetSdk 35+. Accept it and expose insets
         // instead of trying to opt out of the platform behavior.
@@ -84,8 +91,8 @@ public abstract class TriAndroidActivity : ComponentActivity() {
             object : OnBackPressedCallback(true) {
                 override fun handleOnBackPressed() {
                     val current = webView
-                    if (current != null && current.view.canGoBack()) {
-                        current.view.goBack()
+                    if (current != null && current.canGoBack) {
+                        current.goBack()
                     } else {
                         // Do not swallow the back gesture when the page is already at its root.
                         isEnabled = false
@@ -101,20 +108,21 @@ public abstract class TriAndroidActivity : ComponentActivity() {
 
         try {
             configure(runtime)
-            val androidWebView = TriAndroidWebView(this, runtime.config, runtime.resources)
+            val androidWebView = createWebView(runtime)
             webView = androidWebView
             setContentView(androidWebView.view)
             installInsets(runtime, androidWebView)
             runtime.start(androidWebView)
         } catch (throwable: Throwable) {
+            webView?.close()
+            webView = null
             runtime.close()
             this.runtime = null
-            webView = null
             throw throwable
         }
     }
 
-    private fun installInsets(runtime: TriRuntime, webView: TriAndroidWebView) {
+    private fun installInsets(runtime: TriRuntime, webView: TriAndroidWebViewStrategy) {
         ViewCompat.setOnApplyWindowInsetsListener(webView.view) { view, windowInsets ->
             val bars = windowInsets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
@@ -131,10 +139,21 @@ public abstract class TriAndroidActivity : ComponentActivity() {
         ViewCompat.requestApplyInsets(webView.view)
     }
 
+    override fun onPause() {
+        webView?.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        webView?.onResume()
+    }
+
     final override fun onDestroy() {
+        webView?.close()
+        webView = null
         runtime?.close()
         runtime = null
-        webView = null
         super.onDestroy()
     }
 }

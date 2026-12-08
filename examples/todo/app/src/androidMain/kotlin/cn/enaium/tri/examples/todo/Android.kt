@@ -3,7 +3,9 @@ package cn.enaium.tri.examples.todo
 import android.os.Build
 import cn.enaium.tri.TriConfig
 import cn.enaium.tri.TriRuntime
+import cn.enaium.tri.android.GeckoViewTriWebView
 import cn.enaium.tri.android.TriAndroidActivity
+import cn.enaium.tri.android.TriAndroidWebViewStrategy
 
 /** Android entry point; only runtime setup and API registration live here. */
 public class TodoActivity : ImmersiveTriActivity() {
@@ -15,6 +17,13 @@ public class TodoActivity : ImmersiveTriActivity() {
         ),
         resources = todoResources,
     )
+
+    override fun createWebView(runtime: TriRuntime): TriAndroidWebViewStrategy =
+        if (intent.getStringExtra(EngineChooserActivity.EXTRA_ENGINE) == EngineChooserActivity.ENGINE_GECKOVIEW) {
+            GeckoViewTriWebView(this, runtime.config)
+        } else {
+            super.createWebView(runtime)
+        }
 
     override fun configure(runtime: TriRuntime) {
         runtime.installTodo()
