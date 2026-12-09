@@ -23,7 +23,8 @@ connect both through a typed RPC and event bridge.
 - Desktop installers for JVM distributions, macOS DMG/PKG, Windows MSI, and Linux
   DEB/RPM/Flatpak/AppImage.
 
-The current framework version is 0.1.0. Official plugins are versioned independently.
+The current framework version is 0.1.0. The Gradle plugin and official plugins are versioned
+independently.
 
 ## Platforms
 

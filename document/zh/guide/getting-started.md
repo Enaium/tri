@@ -56,7 +56,7 @@ dependencyResolutionManagement {
 
 ## Gradle 插件
 
-当前框架版本为 `0.1.0`。直接声明插件和版本，不需要先建立 version catalog：
+当前框架版本为 `0.1.0`。Gradle 插件独立版本化，当前版本为 `0.1.0`。直接声明插件和版本，不需要先建立 version catalog：
 
 ```kotlin
 plugins {

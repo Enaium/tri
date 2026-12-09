@@ -6,7 +6,7 @@ description: 前端构建、TypeScript 生成和插件打包任务。
 # Gradle 插件
 
 `cn.enaium.tri` 插件负责协调前端构建、TypeScript 生成、资源嵌入和桌面打包。插件发布在
-Maven Central，坐标为 `cn.enaium.tri:tri-gradle-plugin:0.1.0`。
+Maven Central，坐标为 `cn.enaium.tri:tri-gradle-plugin:0.1.0`。它独立于框架运行时版本。
 
 ## 应用插件
 
@@ -98,15 +98,14 @@ tri {
 
 默认输出到 `build/tri/packages`，可以通过 `packaging.outputDirectory` 修改。原生安装包文件名包含目标架构，例如 `app-1.0.0-arm64.dmg`。
 图标默认使用插件内置的 Tri logo，可通过 `packaging.icon` 覆盖。图标在 macOS 上支持 `.icns`、`.png` 或 `.svg`，Windows 支持 `.ico`、`.png` 或 `.svg`，
-Linux 支持 `.png` 或 `.svg`。AppImage 会将默认 SVG 转为 PNG；自定义 AppImage 图标必须是 `.png` 或 `.svg`。
+Linux 支持 `.png` 或 `.svg`。macOS 会先将 SVG 栅格化，再居中放到带留白的透明 1024x1024 画布，最后转换为 ICNS。
+AppImage 会将默认 SVG 转为 PNG；自定义 AppImage 图标必须是 `.png` 或 `.svg`。
 
 纯 JVM 项目可以应用 Gradle 的 `application` 插件，此时 `triDistZip` 直接委托给
 `distZip`。Kotlin Multiplatform 项目不能与 `application` 插件同时应用，因此 Tri 使用 JVM
 target 的 `jvmJar` 和 `jvmRuntimeClasspath` 构建等价的分发包。
 
 ## 插件打包
-
-插件使用同一个人工制品中提供的伴随插件：
 
 伴随打包插件使用同一个 Maven 发布物 `cn.enaium.tri:tri-gradle-plugin:0.1.0`，插件 ID 为
 `cn.enaium.tri.plugin`：
@@ -119,4 +118,4 @@ plugins {
 
 它提供 `syncPluginSchema`、`generatePluginNpm`、`npmBuild`、`npmPackage` 和 `publishNpm`。
 `publishNpm` 从 `~/.gradle/gradle.properties` 或 `-Pnpm.publish.key=...` 读取 token，并执行
-`npm publish --access public --tag latest`。插件版本独立于框架版本。
+`npm publish --access public --tag latest`。官方插件版本和 Gradle 插件版本均独立于框架版本。

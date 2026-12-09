@@ -57,8 +57,8 @@ dependencyResolutionManagement {
 
 ## Gradle plugins
 
-The current framework version is `0.1.0`. Apply the plugins explicitly; no version catalog is
-required:
+The current framework version is `0.1.0`. The Gradle plugin is versioned independently; its
+current version is `0.1.0`. Apply the plugins explicitly; no version catalog is required:
 
 ```kotlin
 plugins {

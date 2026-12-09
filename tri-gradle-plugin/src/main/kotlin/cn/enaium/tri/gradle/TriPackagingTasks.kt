@@ -40,6 +40,8 @@ import org.apache.batik.transcoder.TranscoderInput
 import org.apache.batik.transcoder.TranscoderOutput
 import org.apache.batik.transcoder.image.PNGTranscoder
 import org.gradle.process.ExecOperations
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -281,20 +283,43 @@ public abstract class TriMacPackageTask : TriNativePackageTask() {
             "icns" -> copy(source, target)
             "png" -> createIcns(source, target, resources, temporary = false)
             "svg" -> {
-                run(
-                    "qlmanage", "-t", "-s", "1024", "-o", resources.absolutePath,
-                    source.absolutePath,
-                    workingDirectory = resources,
-                )
-                val generated = resources.resolve("${source.name}.png")
-                check(generated.isFile) {
-                    "tri: qlmanage did not render the SVG icon: ${source.path}"
-                }
-                createIcns(generated, target, resources, temporary = true)
+                val rendered = resources.resolve("AppIcon-source.png")
+                rasterizeSvg(source, rendered, 820)
+                val centered = resources.resolve("AppIcon-centered.png")
+                centerIcon(rendered, centered, canvasSize = 1024, contentSize = 820)
+                rendered.delete()
+                createIcns(centered, target, resources, temporary = true)
             }
             else -> error("tri: macOS icon must be .icns, .png, or .svg: ${source.path}")
         }
         return "AppIcon"
+    }
+
+    /**
+     * Batik renders the SVG viewBox into a square image. Center that image on a transparent
+     * canvas so macOS icon masks get the expected inset instead of a logo pinned to the top-left.
+     */
+    private fun centerIcon(source: File, target: File, canvasSize: Int, contentSize: Int) {
+        val image = ImageIO.read(source)
+            ?: error("tri: cannot read rasterized SVG icon: ${source.path}")
+        val canvas = BufferedImage(canvasSize, canvasSize, BufferedImage.TYPE_INT_ARGB)
+        val graphics = canvas.createGraphics()
+        try {
+            graphics.setRenderingHint(
+                RenderingHints.KEY_INTERPOLATION,
+                RenderingHints.VALUE_INTERPOLATION_BICUBIC,
+            )
+            graphics.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON,
+            )
+            val offset = (canvasSize - contentSize) / 2
+            graphics.drawImage(image, offset, offset, contentSize, contentSize, null)
+        } finally {
+            graphics.dispose()
+        }
+        target.parentFile?.mkdirs()
+        ImageIO.write(canvas, "png", target)
     }
 
     private fun createIcns(source: File, target: File, resources: File, temporary: Boolean) {
@@ -398,43 +423,60 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
     public fun packageLinux() {
         val work = cleanWork()
         val root = work.resolve("root")
-        stageRoot(root)
-        when (format.get()) {
+        val format = format.get()
+        val name = packageNameValue()
+        // Installed system packages can use absolute paths; AppImage and Flatpak resolve both
+        // values from their own prefix and PATH.
+        val installed = format == "deb" || format == "rpm"
+        stageRoot(
+            root,
+            exec = if (installed) "/usr/bin/$name" else name,
+            icon = if (installed) iconInstallPath(name) else name,
+        )
+        when (format) {
             "deb" -> packageDeb(work, root)
             "rpm" -> packageRpm(work, root)
             "flatpak" -> packageFlatpak(work, root)
             "appimage" -> packageAppImage(work, root)
-            else -> error("tri: unsupported Linux package format ${format.get()}")
+            else -> error("tri: unsupported Linux package format $format")
         }
     }
 
-    private fun stageRoot(root: File) {
+    private fun stageRoot(root: File, exec: String, icon: String?) {
         val name = packageNameValue()
         val bin = copy(executableFile(), root.resolve("usr/bin/$name"), executable = true)
         val desktop = write(
             root.resolve("usr/share/applications/$name.desktop"),
-            desktopEntry(name),
+            desktopEntry(name, exec, icon),
         )
         copyIcon(root, name)
         check(bin.isFile && desktop.isFile)
     }
 
-    private fun desktopEntry(name: String): String = buildString {
+    private fun desktopEntry(name: String, exec: String, icon: String?): String = buildString {
         appendLine("[Desktop Entry]")
+        appendLine("Version=1.0")
         appendLine("Type=Application")
         appendLine("Name=${appName.get()}")
         appendLine("Comment=${packageDescription.get()}")
-        appendLine("Exec=$name")
+        appendLine("Exec=$exec")
         appendLine("Terminal=false")
         appendLine("Categories=Utility;")
-        if (iconFile() != null) appendLine("Icon=$name")
+        appendLine("StartupNotify=true")
+        if (icon != null) appendLine("Icon=$icon")
+    }
+
+    private fun iconInstallPath(name: String): String? {
+        val source = iconFile() ?: return null
+        val extension = source.extension.lowercase()
+        val directory = if (extension == "svg") "scalable" else "512x512"
+        return "/usr/share/icons/hicolor/$directory/apps/$name.$extension"
     }
 
     private fun copyIcon(root: File, name: String) {
         val source = iconFile() ?: return
-        val extension = source.extension.lowercase()
-        val directory = if (extension == "svg") "scalable" else "512x512"
-        copy(source, root.resolve("usr/share/icons/hicolor/$directory/apps/$name.$extension"))
+        val target = iconInstallPath(name) ?: return
+        copy(source, root.resolve(target.removePrefix("/")))
     }
 
     private fun packageDeb(work: File, root: File) {
@@ -448,9 +490,12 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
             Maintainer: ${vendor.get().ifBlank { "Unknown" }}
             Section: utils
             Priority: optional
+            Depends: libcrypt1
             Description: ${packageDescription.get().ifBlank { appName.get() }}
             """.trimIndent() + "\n",
         )
+        write(root.resolve("DEBIAN/postinst"), desktopCacheScript()).setExecutable(true, false)
+        write(root.resolve("DEBIAN/postrm"), desktopCacheScript()).setExecutable(true, false)
         val target = output()
         run(
             "dpkg-deb", "--build", "--root-owner-group", root.absolutePath, target.absolutePath,
@@ -491,6 +536,7 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
             appendLine("License: MIT")
             appendLine("BuildArch: ${rpmArch(targetArch.get())}")
             appendLine("AutoReqProv: no")
+            appendLine("Requires: libcrypt.so.1()(64bit)")
             appendLine("%description")
             appendLine(packageDescription.get().ifBlank { appName.get() })
             appendLine("%install")
@@ -500,8 +546,24 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
             appendLine("/usr/bin/$name")
             appendLine("/usr/share/applications/$name.desktop")
             if (iconPath != null) appendLine(iconPath)
+            appendLine("%post")
+            append(desktopCacheScript().removePrefix("#!/bin/sh\n"))
+            appendLine("%postun")
+            append(desktopCacheScript().removePrefix("#!/bin/sh\n"))
         }
     }
+
+    /** Refreshes desktop and icon caches after package installation or removal. */
+    private fun desktopCacheScript(): String = """
+        #!/bin/sh
+        if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+            gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+        fi
+        if command -v update-desktop-database >/dev/null 2>&1; then
+            update-desktop-database -q /usr/share/applications || true
+        fi
+        exit 0
+    """.trimIndent() + "\n"
 
     private fun packageAppImage(work: File, root: File) {
         check(iconFile() != null) {

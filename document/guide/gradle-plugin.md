@@ -7,7 +7,7 @@ description: Frontend builds, TypeScript generation, and plugin packaging tasks.
 
 The `cn.enaium.tri` plugin coordinates frontend builds, TypeScript generation, resource
 embedding, and desktop packaging. The plugin is available from Maven Central under the coordinate
-`cn.enaium.tri:tri-gradle-plugin:0.1.0`.
+`cn.enaium.tri:tri-gradle-plugin:0.1.0`. It is versioned independently from the framework runtime.
 
 ## Apply the plugin
 
@@ -100,7 +100,7 @@ Packaging uses the host's native toolchain:
 
 Artifacts are written to `build/tri/packages` by default. Set `packaging.outputDirectory` to
 change it. Native installer filenames include the target architecture (for example `app-1.0.0-arm64.dmg`).
-The icon defaults to the Tri logo bundled in the plugin; `packaging.icon` overrides it. The `icon` file may be `.icns`, `.png`, or `.svg` on macOS; `.ico`, `.png`, or `.svg` on Windows; and `.png` or `.svg` on Linux. AppImage converts the default SVG to PNG; custom AppImage icons must be `.png` or `.svg`.
+The icon defaults to the Tri logo bundled in the plugin; `packaging.icon` overrides it. The `icon` file may be `.icns`, `.png`, or `.svg` on macOS; `.ico`, `.png`, or `.svg` on Windows; and `.png` or `.svg` on Linux. For macOS, SVG icons are rasterized, centered on a transparent 1024x1024 canvas with padding, and then converted to ICNS. AppImage converts the default SVG to PNG; custom AppImage icons must be `.png` or `.svg`.
 
 For a JVM-only project, apply Gradle's `application` plugin; `triDistZip` delegates to its
 `distZip`. Kotlin Multiplatform projects cannot apply the `application` plugin together with the
@@ -109,10 +109,8 @@ target.
 
 ## Plugin packaging
 
-Plugins use the companion plugin shipped by the same artifact:
-
-The companion packaging plugin has the same Maven artifact, `cn.enaium.tri:tri-gradle-plugin:0.1.0`,
-and the plugin id `cn.enaium.tri.plugin`:
+The companion packaging plugin is shipped by the same Maven artifact,
+`cn.enaium.tri:tri-gradle-plugin:0.1.0`, with the plugin id `cn.enaium.tri.plugin`:
 
 ```kotlin
 plugins {
@@ -122,5 +120,5 @@ plugins {
 
 It provides `syncPluginSchema`, `generatePluginNpm`, `npmBuild`, `npmPackage`, and `publishNpm`.
 `publishNpm` reads `npm.publish.key` from `~/.gradle/gradle.properties` or
-`-Pnpm.publish.key=...` and publishes with `npm publish --access public --tag latest`. Plugin
-versions are independent from the framework version.
+`-Pnpm.publish.key=...` and publishes with `npm publish --access public --tag latest`. Official plugin versions and the Gradle plugin version
+are independent from the framework version.

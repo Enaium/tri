@@ -11,7 +11,9 @@ vanniktech = "0.37.0"
 filekit = "0.17.1"
 cmp = "3.5.43"
 geckoview = "162.0.20261204170453"
-# Plugin artifacts and npm packages are versioned independently from the framework.
+# The Gradle plugin, plugin artifacts, and npm packages are versioned independently from the
+# framework.
+tri-gradle-plugin = "0.1.0"
 fs-plugin = "0.1.0"
 clipboard-plugin = "0.1.0"
 deep-linking-plugin = "0.1.0"

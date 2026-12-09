@@ -4,6 +4,10 @@ plugins {
     alias(libs.plugins.vanniktech.maven.publish)
 }
 
+// The Gradle plugin ships independently of the framework runtime so packaging and build-plugin
+// fixes can be released without changing the runtime version.
+version = libs.versions.tri.gradle.plugin.get()
+
 kotlin {
     jvmToolchain(25)
     compilerOptions {
