@@ -8,7 +8,23 @@ description: 从 Tri 发送系统原生通知。
 `notification` 插件通过操作系统通知中心发送本地通知，支持 JVM、Android、macOS arm64/x64、
 Linux x64/arm64、MinGW x64 以及 iOS 设备/模拟器目标。
 
-## 安装
+## 依赖
+
+Kotlin 运行时 Maven 坐标：
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-notification:0.1.0")
+}
+```
+
+npm 客户端：
+
+```bash
+npm install @enaium/tri-plugin-notification
+```
+
+## 运行时安装
 
 ```kotlin
 runtime.plugins.install(NotificationPlugin())
@@ -24,7 +40,7 @@ import {
   isPermissionGranted,
   requestPermission,
   sendNotification,
-} from "tri-plugin-notification";
+} from "@enaium/tri-plugin-notification";
 
 let granted = await isPermissionGranted();
 if (!granted) {

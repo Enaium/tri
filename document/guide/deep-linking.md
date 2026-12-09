@@ -8,7 +8,23 @@ description: Receive, parse, and replay deep links in Tri.
 The `deep-linking` plugin exposes incoming URI links to JavaScript and emits them as events. It is
 backed by `io.github.mobilebytelabs:cmp-deep-link`.
 
-## Install
+## Dependencies
+
+Kotlin runtime artifact:
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-deep-linking:0.1.0")
+}
+```
+
+npm client:
+
+```bash
+npm install @enaium/tri-plugin-deep-linking
+```
+
+## Install in the runtime
 
 ```kotlin
 runtime.plugins.install(DeepLinkingPlugin())
@@ -33,7 +49,7 @@ You can also call `handle(uri)` from JavaScript when the application already has
 ## API
 
 ```ts
-import { clear, handle, lastLink, onDeepLink } from "tri-plugin-deep-linking";
+import { clear, handle, lastLink, onDeepLink } from "@enaium/tri-plugin-deep-linking";
 
 const unsubscribe = onDeepLink((link) => {
   console.log(link.scheme, link.host, link.path, link.queryParams);

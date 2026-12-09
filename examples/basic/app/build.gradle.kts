@@ -129,6 +129,13 @@ tri {
     frontend {
         packageManager.set("npm")
     }
+    packaging {
+        appName.set("Tri Basic")
+        appId.set("cn.enaium.tri.examples.basic")
+        version.set("1.0.0")
+        mainClass.set("cn.enaium.tri.examples.basic.DesktopKt")
+        icon.set(layout.projectDirectory.file("../logo.svg"))
+    }
 }
 
 // The Linux arm64 native dependency is built with a newer libstdc++/glibc than

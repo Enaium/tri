@@ -85,15 +85,15 @@ The JVM target runs on JDK 25 and uses FFM, so run it with
 
 ## Built-in TypeScript APIs
 
-Core desktop APIs ship as the `tri-api` npm package. Import subpaths instead of generated
+Core desktop APIs ship as the `@enaium/tri-api` npm package. Import subpaths instead of generated
 application clients:
 
 ```bash
-npm install tri-api
+npm install @enaium/tri-api
 ```
 
 ```ts
-import { Menu } from "tri-api/menu";
+import { Menu } from "@enaium/tri-api/menu";
 
 await using menu = await Menu.new({
   items: [
@@ -119,7 +119,7 @@ options object with `items` for named top-level menus such as `File`.
 The native desktop window title can be changed at runtime:
 
 ```ts
-import { setTitle } from "tri-api/window";
+import { setTitle } from "@enaium/tri-api/window";
 
 await setTitle("My Project - Tri");
 ```
@@ -133,7 +133,7 @@ when the window is created. This API is desktop-only.
 Use the built-in event helper for application, plugin, and Tri events:
 
 ```ts
-import { listen, TriEvent } from "tri-api/event";
+import { listen, TriEvent } from "@enaium/tri-api/event";
 
 const unlisten = await listen(TriEvent.MENU_CLICKED, (event) => {
   console.log("menu item", event.payload);

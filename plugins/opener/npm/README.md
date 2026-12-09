@@ -1,9 +1,23 @@
-# tri-plugin-opener
+# @enaium/tri-plugin-opener
 
 TypeScript client for the Tri `opener` plugin.
 
+## Installation
+
+Maven Central: [cn.enaium.tri:tri-plugin-opener](https://central.sonatype.com/artifact/cn.enaium.tri/tri-plugin-opener)
+
+```kotlin
+implementation("cn.enaium.tri:tri-plugin-opener:0.1.0")
+```
+
+[npm package](https://www.npmjs.com/package/@enaium/tri-plugin-opener):
+
+```bash
+npm install @enaium/tri-plugin-opener
+```
+
 ```ts
-import { canOpen, openInApp, openUrl, openWithApp } from "tri-plugin-opener";
+import { canOpen, openInApp, openUrl, openWithApp } from "@enaium/tri-plugin-opener";
 
 if (await canOpen("https://example.com")) {
   await openUrl("https://example.com");

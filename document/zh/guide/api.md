@@ -84,14 +84,14 @@ JVM 目标基于 JDK 25 并使用 FFM，启动时需要添加
 
 ## 内置 TypeScript API
 
-桌面内置 API 通过 `tri-api` npm 包提供，使用子路径导入，而不是生成的应用客户端：
+桌面内置 API 通过 `@enaium/tri-api` npm 包提供，使用子路径导入，而不是生成的应用客户端：
 
 ```bash
-npm install tri-api
+npm install @enaium/tri-api
 ```
 
 ```ts
-import { Menu } from "tri-api/menu";
+import { Menu } from "@enaium/tri-api/menu";
 
 await using menu = await Menu.new({
   items: [
@@ -117,7 +117,7 @@ await status?.setText("Status: Ready");
 桌面原生窗口标题可以在运行时修改：
 
 ```ts
-import { setTitle } from "tri-api/window";
+import { setTitle } from "@enaium/tri-api/window";
 
 await setTitle("My Project - Tri");
 ```
@@ -131,7 +131,7 @@ Kotlin 侧可以调用 `TriDesktopApplication.setTitle`。在 `run()` 之前调�
 应用、插件和 Tri 内置事件都可以使用内置事件辅助函数：
 
 ```ts
-import { listen, TriEvent } from "tri-api/event";
+import { listen, TriEvent } from "@enaium/tri-api/event";
 
 const unlisten = await listen(TriEvent.MENU_CLICKED, (event) => {
   console.log("menu item", event.payload);

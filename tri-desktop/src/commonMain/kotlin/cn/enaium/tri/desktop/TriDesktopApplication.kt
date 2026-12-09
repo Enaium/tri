@@ -280,7 +280,7 @@ public class TriDesktopApplication(
      *
      * This may be called before [run]; the title is applied when the window is created. Once the
      * window exists, the update is queued on the application event loop. JavaScript reaches the
-     * same operation through the built-in `window.setTitle` RPC used by `tri-api/window`.
+     * same operation through the built-in `window.setTitle` RPC used by `@enaium/tri-api/window`.
      */
     public fun setTitle(title: String) {
         check(!closed) { "TriDesktopApplication is closed" }

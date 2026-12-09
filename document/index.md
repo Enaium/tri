@@ -25,4 +25,6 @@ features:
     details: Declare @TriApi interfaces and let KSP generate Kotlin adapters and TypeScript clients.
   - title: Native Dialogs & Files
     details: Use FileKit storage, clipboard, deep links, URL opening, and native notifications from typed plugins.
+  - title: Desktop Installers
+    details: Package JVM distributions and native desktop apps as DMG, PKG, MSI, DEB, RPM, Flatpak, or AppImage.
 ---

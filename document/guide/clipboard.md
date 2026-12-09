@@ -7,7 +7,23 @@ description: Read and write the system clipboard.
 
 The `clipboard` plugin exposes plain-text access to the system clipboard.
 
-## Install
+## Dependencies
+
+Kotlin runtime artifact:
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-clipboard:0.1.0")
+}
+```
+
+npm client:
+
+```bash
+npm install @enaium/tri-plugin-clipboard
+```
+
+## Install in the runtime
 
 ```kotlin
 runtime.plugins.install(ClipboardPlugin())
@@ -20,7 +36,7 @@ Activity or platform context has to be attached.
 ## API
 
 ```ts
-import { hasText, readText, writeText } from "tri-plugin-clipboard";
+import { hasText, readText, writeText } from "@enaium/tri-plugin-clipboard";
 
 await writeText("Tri is awesome");
 console.log(await readText());

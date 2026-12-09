@@ -1,5 +1,5 @@
 {
-  "name": "tri-plugin-notification",
+  "name": "@enaium/tri-plugin-notification",
   "version": "0.1.0",
   "description": "TypeScript client for the Tri notification plugin",
   "type": "module",

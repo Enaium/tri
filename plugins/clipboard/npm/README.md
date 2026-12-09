@@ -1,9 +1,23 @@
-# tri-plugin-clipboard
+# @enaium/tri-plugin-clipboard
 
 TypeScript client for the Tri `clipboard` plugin.
 
+## Installation
+
+Maven Central: [cn.enaium.tri:tri-plugin-clipboard](https://central.sonatype.com/artifact/cn.enaium.tri/tri-plugin-clipboard)
+
+```kotlin
+implementation("cn.enaium.tri:tri-plugin-clipboard:0.1.0")
+```
+
+[npm package](https://www.npmjs.com/package/@enaium/tri-plugin-clipboard):
+
+```bash
+npm install @enaium/tri-plugin-clipboard
+```
+
 ```ts
-import { writeText, readText, hasText } from "tri-plugin-clipboard";
+import { writeText, readText, hasText } from "@enaium/tri-plugin-clipboard";
 
 await writeText("hello");
 const text = await readText();

@@ -84,3 +84,13 @@ tasks.withType<JavaExec>().configureEach {
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     if (System.getProperty("os.name").startsWith("Mac")) jvmArgs("-XstartOnFirstThread")
 }
+
+tri {
+    packaging {
+        appName.set("Tri Tiny")
+        appId.set("cn.enaium.tri.examples.tiny")
+        version.set("1.0.0")
+        mainClass.set("cn.enaium.tri.examples.tiny.MainKt")
+        icon.set(layout.projectDirectory.file("../logo.svg"))
+    }
+}

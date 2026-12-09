@@ -35,7 +35,7 @@ import javax.inject.Inject
 /**
  * Configuration for the npm side of a Tri plugin package.
  *
- * Defaults match the layout used by bundled plugins: a `npm` directory next to the Gradle
+ * Defaults match the layout used by official plugins: a `npm` directory next to the Gradle
  * project and the JVM KSP schema under `build/generated/ksp/jvm/jvmMain`.
  */
 public abstract class TriPluginNpmExtension @Inject constructor() {

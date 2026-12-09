@@ -32,14 +32,14 @@ runtime.plugins.install(ClipboardPlugin())
 
 ```kotlin
 plugins {
-    alias(libs.plugins.tri.plugin)
+    id("cn.enaium.tri.plugin") version "0.1.0"
 }
 ```
 
 它会根据 KSP schema 生成 TypeScript 客户端、构建 npm 包，并提供 `npmPackage` 生成 tarball。
 Maven 发布由 Vanniktech 插件独立配置。
 
-## 内置插件
+## 官方插件
 
 - [文件系统](/zh/guide/fs) — 基于 FileKit 的路径、元数据、二进制/文本 IO 和选择器
 - [剪贴板](/zh/guide/clipboard) — 纯文本系统剪贴板
@@ -47,12 +47,22 @@ Maven 发布由 Vanniktech 插件独立配置。
 - [打开器](/zh/guide/opener) — 浏览器、应用内浏览器、邮件、地图、电话、短信和应用提示
 - [通知](/zh/guide/notification) — 原生本地通知与权限处理
 
-npm 包：
+每个官方插件都包含两个独立发布物：Maven Central 上的 Kotlin 运行时包，以及 npm 上的
+TypeScript 客户端。插件版本独立于框架版本；当前官方版本为 0.1.0。Kotlin 源集添加 Maven
+坐标，前端安装对应的 npm 包。
+
+| 插件 | Maven 坐标 | npm 包 |
+| --- | --- | --- |
+| fs | cn.enaium.tri:tri-plugin-fs:0.1.0 | @enaium/tri-plugin-fs |
+| clipboard | cn.enaium.tri:tri-plugin-clipboard:0.1.0 | @enaium/tri-plugin-clipboard |
+| deep-linking | cn.enaium.tri:tri-plugin-deep-linking:0.1.0 | @enaium/tri-plugin-deep-linking |
+| opener | cn.enaium.tri:tri-plugin-opener:0.1.0 | @enaium/tri-plugin-opener |
+| notification | cn.enaium.tri:tri-plugin-notification:0.1.0 | @enaium/tri-plugin-notification |
 
 ```bash
-npm install tri-plugin-fs
-npm install tri-plugin-clipboard
-npm install tri-plugin-deep-linking
-npm install tri-plugin-opener
-npm install tri-plugin-notification
+npm install @enaium/tri-plugin-fs
+npm install @enaium/tri-plugin-clipboard
+npm install @enaium/tri-plugin-deep-linking
+npm install @enaium/tri-plugin-opener
+npm install @enaium/tri-plugin-notification
 ```

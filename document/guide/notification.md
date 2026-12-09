@@ -9,7 +9,23 @@ The `notification` plugin sends local notifications through the operating system
 centre. It targets JVM, Android, macOS arm64/x64, Linux x64/arm64, MinGW x64, and iOS device/simulator
 targets.
 
-## Install
+## Dependencies
+
+Kotlin runtime artifact:
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-notification:0.1.0")
+}
+```
+
+npm client:
+
+```bash
+npm install @enaium/tri-plugin-notification
+```
+
+## Install in the runtime
 
 ```kotlin
 runtime.plugins.install(NotificationPlugin())
@@ -25,7 +41,7 @@ import {
   isPermissionGranted,
   requestPermission,
   sendNotification,
-} from "tri-plugin-notification";
+} from "@enaium/tri-plugin-notification";
 
 let granted = await isPermissionGranted();
 if (!granted) {

@@ -1,5 +1,5 @@
 {
-  "name": "tri-plugin-deep-linking",
+  "name": "@enaium/tri-plugin-deep-linking",
   "version": "0.1.0",
   "description": "TypeScript client for the Tri deep-linking plugin",
   "type": "module",

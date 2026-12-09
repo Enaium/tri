@@ -8,7 +8,23 @@ description: 在 Tri 中接收、解析和回放深度链接。
 `deep-linking` 插件把收到的 URI 链接暴露给 JavaScript，并以事件形式发送。底层使用
 `io.github.mobilebytelabs:cmp-deep-link`。
 
-## 安装
+## 依赖
+
+Kotlin 运行时 Maven 坐标：
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-deep-linking:0.1.0")
+}
+```
+
+npm 客户端：
+
+```bash
+npm install @enaium/tri-plugin-deep-linking
+```
+
+## 运行时安装
 
 ```kotlin
 runtime.plugins.install(DeepLinkingPlugin())
@@ -32,7 +48,7 @@ DeepLinkAppleHelper.shared.handleUrl(url: url.absoluteString)
 ## API
 
 ```ts
-import { clear, handle, lastLink, onDeepLink } from "tri-plugin-deep-linking";
+import { clear, handle, lastLink, onDeepLink } from "@enaium/tri-plugin-deep-linking";
 
 const unsubscribe = onDeepLink((link) => {
   console.log(link.scheme, link.host, link.path, link.queryParams);

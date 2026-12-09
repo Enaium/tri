@@ -1,13 +1,27 @@
-# tri-plugin-notification
+# @enaium/tri-plugin-notification
 
 TypeScript client for the Tri `notification` plugin.
+
+## Installation
+
+Maven Central: [cn.enaium.tri:tri-plugin-notification](https://central.sonatype.com/artifact/cn.enaium.tri/tri-plugin-notification)
+
+```kotlin
+implementation("cn.enaium.tri:tri-plugin-notification:0.1.0")
+```
+
+[npm package](https://www.npmjs.com/package/@enaium/tri-plugin-notification):
+
+```bash
+npm install @enaium/tri-plugin-notification
+```
 
 ```ts
 import {
   isPermissionGranted,
   requestPermission,
   sendNotification,
-} from "tri-plugin-notification";
+} from "@enaium/tri-plugin-notification";
 
 let granted = await isPermissionGranted();
 if (!granted) {

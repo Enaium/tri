@@ -35,8 +35,15 @@ public open class TriExtension(objects: ObjectFactory) {
     public val frontend: TriFrontendExtension =
         objects.newInstance(TriFrontendExtension::class.java)
 
+    public val packaging: TriPackagingExtension =
+        objects.newInstance(TriPackagingExtension::class.java)
+
     public fun frontend(action: Action<TriFrontendExtension>) {
         action.execute(frontend)
+    }
+
+    public fun packaging(action: Action<TriPackagingExtension>) {
+        action.execute(packaging)
     }
 
     /**

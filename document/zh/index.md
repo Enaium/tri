@@ -25,4 +25,6 @@ features:
     details: 声明 @TriApi 接口，由 KSP 生成 Kotlin 适配器与 TypeScript 客户端。
   - title: 原生文件与对话框
     details: 通过类型安全插件使用 FileKit、剪贴板、深度链接、URL 打开和原生通知。
+  - title: 桌面安装包
+    details: 将 JVM 分发包和原生桌面应用打包为 DMG、PKG、MSI、DEB、RPM、Flatpak 或 AppImage。
 ---

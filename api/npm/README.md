@@ -1,11 +1,20 @@
-# tri-api
+# @enaium/tri-api
 
 TypeScript clients for Tri's built-in desktop APIs.
+
+## Installation
+
+[npm package](https://www.npmjs.com/package/@enaium/tri-api):
+
+```bash
+npm install @enaium/tri-api
+```
+
 
 ## Menu
 
 ```ts
-import { Menu } from "tri-api/menu";
+import { Menu } from "@enaium/tri-api/menu";
 
 await using menu = await Menu.new({
   items: [
@@ -48,7 +57,7 @@ The Kotlin side must be a `TriDesktopApplication`; it registers the built-in `me
 ## Window title
 
 ```ts
-import { setTitle } from "tri-api/window";
+import { setTitle } from "@enaium/tri-api/window";
 
 await setTitle("My Project - Tri");
 ```
@@ -68,7 +77,7 @@ npm run build
 ## Events
 
 ```ts
-import { listen, TriEvent } from "tri-api/event";
+import { listen, TriEvent } from "@enaium/tri-api/event";
 
 const unlisten = await listen(TriEvent.MENU_CLICKED, (event) => {
   console.log("menu item", event.payload);

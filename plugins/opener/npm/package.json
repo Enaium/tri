@@ -1,5 +1,5 @@
 {
-  "name": "tri-plugin-opener",
+  "name": "@enaium/tri-plugin-opener",
   "version": "0.1.0",
   "description": "TypeScript client for the Tri opener plugin",
   "type": "module",

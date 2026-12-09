@@ -8,7 +8,23 @@ description: Open URLs and native apps from Tri.
 The `opener` plugin exposes URL handling from `io.github.mobilebytelabs:cmp-open-url`. Use it for
 web links, email, maps, phone calls, SMS, and platform-specific app hints.
 
-## Install
+## Dependencies
+
+Kotlin runtime artifact:
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-opener:0.1.0")
+}
+```
+
+npm client:
+
+```bash
+npm install @enaium/tri-plugin-opener
+```
+
+## Install in the runtime
 
 ```kotlin
 runtime.plugins.install(OpenerPlugin())
@@ -17,7 +33,7 @@ runtime.plugins.install(OpenerPlugin())
 ## API
 
 ```ts
-import { canOpen, openInApp, openUrl, openWithApp } from "tri-plugin-opener";
+import { canOpen, openInApp, openUrl, openWithApp } from "@enaium/tri-plugin-opener";
 
 if (await canOpen("https://example.com")) {
   await openUrl("https://example.com");

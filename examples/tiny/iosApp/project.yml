@@ -7,9 +7,10 @@ targets:
   TinyApp:
     type: application
     platform: iOS
-    sources: [Sources]
+    sources: [Sources, Assets.xcassets]
     settings:
       base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         PRODUCT_BUNDLE_IDENTIFIER: cn.enaium.tri.examples.tiny
         PRODUCT_MODULE_NAME: TinyApp
         INFOPLIST_FILE: Info.plist

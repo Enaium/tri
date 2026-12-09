@@ -17,6 +17,14 @@ kotlin {
 dependencies {
     implementation(projects.triCodegen)
     implementation(libs.kotlinx.serialization.json)
+    implementation("org.apache.xmlgraphics:batik-transcoder:1.19")
+    implementation("org.apache.xmlgraphics:batik-codec:1.19")
+}
+
+tasks.processResources {
+    from(rootProject.layout.projectDirectory.file("logo.svg")) {
+        into("cn/enaium/tri/gradle")
+    }
 }
 
 gradlePlugin {

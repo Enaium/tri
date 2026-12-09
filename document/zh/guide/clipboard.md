@@ -7,7 +7,23 @@ description: 读写系统剪贴板。
 
 `clipboard` 插件暴露纯文本系统剪贴板访问。
 
-## 安装
+## 依赖
+
+Kotlin 运行时 Maven 坐标：
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-clipboard:0.1.0")
+}
+```
+
+npm 客户端：
+
+```bash
+npm install @enaium/tri-plugin-clipboard
+```
+
+## 运行时安装
 
 ```kotlin
 runtime.plugins.install(ClipboardPlugin())
@@ -19,7 +35,7 @@ runtime.plugins.install(ClipboardPlugin())
 ## API
 
 ```ts
-import { hasText, readText, writeText } from "tri-plugin-clipboard";
+import { hasText, readText, writeText } from "@enaium/tri-plugin-clipboard";
 
 await writeText("Tri 很好用");
 console.log(await readText());

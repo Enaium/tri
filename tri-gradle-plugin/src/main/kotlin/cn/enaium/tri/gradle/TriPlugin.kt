@@ -49,6 +49,18 @@ public class TriPlugin : Plugin<Project> {
         frontend.packageManager.convention("npm")
         frontend.installDependencies.convention(true)
 
+        val packaging = extension.packaging
+        packaging.appName.convention(project.name)
+        packaging.appId.convention(project.provider {
+            "${project.group}.${project.name}".trim('.')
+        })
+        packaging.version.convention(project.provider {
+            packagingVersion(project.version.toString())
+        })
+        packaging.vendor.convention("Tri")
+        packaging.description.convention(project.name)
+        packaging.outputDirectory.convention(project.layout.buildDirectory.dir("tri/packages"))
+
         val windows = System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
         frontend.executable.convention(
             frontend.packageManager.map { manager ->
@@ -170,6 +182,10 @@ public class TriPlugin : Plugin<Project> {
                     }
                 }
             }
+        }
+
+        project.afterEvaluate {
+            project.configureTriPackaging(packaging)
         }
     }
 

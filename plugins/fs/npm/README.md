@@ -1,6 +1,20 @@
-# tri-plugin-fs
+# @enaium/tri-plugin-fs
 
 TypeScript client for the Tri `fs` plugin.
+
+## Installation
+
+Maven Central: [cn.enaium.tri:tri-plugin-fs](https://central.sonatype.com/artifact/cn.enaium.tri/tri-plugin-fs)
+
+```kotlin
+implementation("cn.enaium.tri:tri-plugin-fs:0.1.0")
+```
+
+[npm package](https://www.npmjs.com/package/@enaium/tri-plugin-fs):
+
+```bash
+npm install @enaium/tri-plugin-fs
+```
 
 ```ts
 import {
@@ -13,7 +27,7 @@ import {
   releaseRoot,
   walk,
   writeString,
-} from "tri-plugin-fs";
+} from "@enaium/tri-plugin-fs";
 
 await writeString("notes/hello.txt", "hello");
 await writeString("notes/hello.txt", " world", true);

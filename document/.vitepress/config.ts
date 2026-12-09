@@ -57,6 +57,8 @@ export default defineConfig({
   cleanUrls: true,
   lastUpdated: true,
   head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/logo.svg" }],
+    ["link", { rel: "icon", type: "image/png", sizes: "64x64", href: "/favicon.png" }],
     ["meta", { name: "theme-color", content: "#0f766e" }],
   ],
   locales: {

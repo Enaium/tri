@@ -8,7 +8,23 @@ description: FileKit-style file operations, roots, and native pickers.
 The `fs` plugin exposes app-private roots and user-selected locations through a FileKit-style
 API.
 
-## Install
+## Dependencies
+
+Kotlin runtime artifact:
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-fs:0.1.0")
+}
+```
+
+npm client:
+
+```bash
+npm install @enaium/tri-plugin-fs
+```
+
+## Install in the runtime
 
 ```kotlin
 runtime.plugins.install(FileSystemPlugin())
@@ -39,7 +55,7 @@ import {
   readString,
   releaseRoot,
   writeString,
-} from "tri-plugin-fs";
+} from "@enaium/tri-plugin-fs";
 
 const [file] = await openFilePicker("FILE", ["txt"], "SINGLE");
 if (file) {

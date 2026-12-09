@@ -5,13 +5,35 @@ description: 前端构建、TypeScript 生成和插件打包任务。
 
 # Gradle 插件
 
-`cn.enaium.tri` 插件负责协调前端构建、TypeScript 生成和资源嵌入。
+`cn.enaium.tri` 插件负责协调前端构建、TypeScript 生成、资源嵌入和桌面打包。插件发布在
+Maven Central，坐标为 `cn.enaium.tri:tri-gradle-plugin:0.1.0`。
+
+## 应用插件
+
+显式声明插件和版本：
+
+```kotlin
+plugins {
+    id("cn.enaium.tri") version "0.1.0"
+}
+```
+
+使用前端资源嵌入时，同时应用 embed-resource 插件：
+
+```kotlin
+plugins {
+    id("cn.enaium.embedresource") version "1.1.1"
+}
+```
 
 ## 配置
 
+`generateTypesFrom` 接收 Gradle 项目路径，例如 `":my-app:api"`。API 模块需要应用 KSP 并依赖
+`cn.enaium.tri:tri-ksp:0.1.0`。
+
 ```kotlin
 tri {
-    generateTypesFrom(projects.myApp.api)
+    generateTypesFrom(":my-app:api")
     frontend {
         directory.set(layout.projectDirectory.dir("src/commonMain/vue"))
         distDirectory.set(layout.projectDirectory.dir("src/commonMain/resources"))
@@ -24,9 +46,6 @@ tri {
 }
 ```
 
-`generateTypesFrom` 接收类型安全的项目访问器。API 模块需要应用 KSP 并依赖
-`cn.enaium.tri:tri-ksp`。
-
 ## 任务
 
 | 任务 | 作用 |
@@ -38,13 +57,63 @@ tri {
 
 `ProcessResources` 和 `embedResources` 会排在前端构建之后。
 
+## 桌面打包
+
+统一配置包元数据；默认值来自 Gradle 项目：
+
+```kotlin
+tri {
+    packaging {
+        appName.set("Tri App")
+        appId.set("com.example.tri")
+        version.set("1.0.0")
+        vendor.set("Example")
+        description.set("一个 Tri 桌面应用")
+        // 图标默认使用插件内置的 Tri logo；可通过 icon.set(...) 覆盖
+        // mainClass.set("com.example.MainKt") // 通常从 jvmRun 读取
+    }
+}
+```
+
+打包任务只在对应的宿主系统上注册。也提供带目标后缀的任务，例如
+`triPackageDmgMacosArm64`；`triPackage` 会构建当前宿主可用的全部安装包。
+
+| 任务 | 宿主 | 作用 |
+| --- | --- | --- |
+| `triDistZip` | 任意 | 从 `jvmJar` 和 `jvmRuntimeClasspath` 生成 JVM 分发 zip |
+| `triPackageDmg` | macOS | 包含 `.app` 的压缩 `.dmg` |
+| `triPackagePkg` | macOS | `.app` 的组件式 `.pkg` 安装包 |
+| `triPackageMsi` | Windows | WiX Toolset v3 `.msi` 安装包 |
+| `triPackageDeb` | Linux | Debian `.deb` |
+| `triPackageRpm` | Linux | RPM |
+| `triPackageFlatpak` | Linux | Flatpak bundle |
+| `triPackageAppImage` | Linux | AppImage |
+| `triPackage` | 任意 | JVM 分发包及当前宿主可用的安装包 |
+
+打包依赖宿主的原生工具链：
+
+- macOS：`hdiutil`、`pkgbuild`
+- Windows：`PATH` 中的 WiX Toolset v3 `candle.exe` 和 `light.exe`
+- Linux：`dpkg-deb`、`rpmbuild`、`flatpak-builder`/`flatpak`、`appimagetool`
+
+默认输出到 `build/tri/packages`，可以通过 `packaging.outputDirectory` 修改。原生安装包文件名包含目标架构，例如 `app-1.0.0-arm64.dmg`。
+图标默认使用插件内置的 Tri logo，可通过 `packaging.icon` 覆盖。图标在 macOS 上支持 `.icns`、`.png` 或 `.svg`，Windows 支持 `.ico`、`.png` 或 `.svg`，
+Linux 支持 `.png` 或 `.svg`。AppImage 会将默认 SVG 转为 PNG；自定义 AppImage 图标必须是 `.png` 或 `.svg`。
+
+纯 JVM 项目可以应用 Gradle 的 `application` 插件，此时 `triDistZip` 直接委托给
+`distZip`。Kotlin Multiplatform 项目不能与 `application` 插件同时应用，因此 Tri 使用 JVM
+target 的 `jvmJar` 和 `jvmRuntimeClasspath` 构建等价的分发包。
+
 ## 插件打包
 
 插件使用同一个人工制品中提供的伴随插件：
 
+伴随打包插件使用同一个 Maven 发布物 `cn.enaium.tri:tri-gradle-plugin:0.1.0`，插件 ID 为
+`cn.enaium.tri.plugin`：
+
 ```kotlin
 plugins {
-    alias(libs.plugins.tri.plugin)
+    id("cn.enaium.tri.plugin") version "0.1.0"
 }
 ```
 

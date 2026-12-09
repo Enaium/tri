@@ -1,5 +1,5 @@
 {
-  "name": "tri-plugin-clipboard",
+  "name": "@enaium/tri-plugin-clipboard",
   "version": "0.1.0",
   "description": "TypeScript client for the Tri clipboard plugin",
   "type": "module",

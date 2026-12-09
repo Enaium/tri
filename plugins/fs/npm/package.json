@@ -1,5 +1,5 @@
 {
-  "name": "tri-plugin-fs",
+  "name": "@enaium/tri-plugin-fs",
   "version": "0.1.0",
   "description": "TypeScript client for the Tri fs plugin",
   "type": "module",

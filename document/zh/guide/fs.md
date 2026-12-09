@@ -7,7 +7,23 @@ description: FileKit 风格的文件操作、根目录和原生选择器。
 
 `fs` 插件通过 FileKit 风格的 API 暴露应用私有根目录和用户选择的位置。
 
-## 安装
+## 依赖
+
+Kotlin 运行时 Maven 坐标：
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-fs:0.1.0")
+}
+```
+
+npm 客户端：
+
+```bash
+npm install @enaium/tri-plugin-fs
+```
+
+## 运行时安装
 
 ```kotlin
 runtime.plugins.install(FileSystemPlugin())
@@ -38,7 +54,7 @@ import {
   readString,
   releaseRoot,
   writeString,
-} from "tri-plugin-fs";
+} from "@enaium/tri-plugin-fs";
 
 const [file] = await openFilePicker("FILE", ["txt"], "SINGLE");
 if (file) {

@@ -8,7 +8,23 @@ description: 从 Tri 打开 URL 和原生应用。
 `opener` 插件基于 `io.github.mobilebytelabs:cmp-open-url`，用于打开网页、邮件、地图、电话、
 短信以及平台应用提示。
 
-## 安装
+## 依赖
+
+Kotlin 运行时 Maven 坐标：
+
+```kotlin
+commonMain.dependencies {
+    implementation("cn.enaium.tri:tri-plugin-opener:0.1.0")
+}
+```
+
+npm 客户端：
+
+```bash
+npm install @enaium/tri-plugin-opener
+```
+
+## 运行时安装
 
 ```kotlin
 runtime.plugins.install(OpenerPlugin())
@@ -17,7 +33,7 @@ runtime.plugins.install(OpenerPlugin())
 ## API
 
 ```ts
-import { canOpen, openInApp, openUrl, openWithApp } from "tri-plugin-opener";
+import { canOpen, openInApp, openUrl, openWithApp } from "@enaium/tri-plugin-opener";
 
 if (await canOpen("https://example.com")) {
   await openUrl("https://example.com");

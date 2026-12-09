@@ -1,5 +1,5 @@
 {
-  "name": "tri-api",
+  "name": "@enaium/tri-api",
   "version": "0.1.0",
   "description": "TypeScript clients for Tri built-in desktop APIs",
   "type": "module",

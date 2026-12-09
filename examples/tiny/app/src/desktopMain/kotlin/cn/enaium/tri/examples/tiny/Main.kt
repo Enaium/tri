@@ -4,8 +4,13 @@ import cn.enaium.tri.desktop.TriDesktopApplication
 import cn.enaium.tri.desktop.TriDesktopConfig
 
 fun main() {
+    val runtime = tinyRuntime()
     TriDesktopApplication(
-        runtime = tinyRuntime(),
-        config = TriDesktopConfig(title = "Tri Tiny"),
+        runtime = runtime,
+        config = TriDesktopConfig(
+            applicationId = "cn.enaium.tri.examples.tiny",
+            title = "Tri Tiny",
+            icon = runtime.resources.resolve("logo.png")?.bytes,
+        ),
     ).run()
 }

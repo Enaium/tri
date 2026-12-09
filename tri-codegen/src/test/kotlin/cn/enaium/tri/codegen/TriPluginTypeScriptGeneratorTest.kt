@@ -75,7 +75,7 @@ class TriPluginTypeScriptGeneratorTest {
     fun generatesStandalonePluginClient() {
         val output = TriPluginTypeScriptGenerator.generate(
             schema = schema,
-            packageName = "tri-plugin-clipboard",
+            packageName = "@enaium/tri-plugin-clipboard",
             packageVersion = "0.1.0",
             projectVersion = "0.1.0",
         )

@@ -133,6 +133,13 @@ tri {
     frontend {
         packageManager.set("npm")
     }
+    packaging {
+        appName.set("Tri Todo")
+        appId.set("cn.enaium.tri.examples.todo")
+        version.set("1.0.0")
+        mainClass.set("cn.enaium.tri.examples.todo.DesktopKt")
+        icon.set(layout.projectDirectory.file("../logo.svg"))
+    }
 }
 
 // The Linux arm64 native dependency is built with a newer libstdc++/glibc than

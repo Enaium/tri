@@ -24,7 +24,9 @@ public fun main() {
     val application = TriDesktopApplication(
         runtime = runtime,
         config = TriDesktopConfig(
+            applicationId = "cn.enaium.tri.examples.basic",
             title = "Tri Basic",
+            icon = runtime.resources.resolve("logo.png")?.bytes,
             width = 1100,
             height = 760,
             devTools = true,
