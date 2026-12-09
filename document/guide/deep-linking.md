@@ -10,11 +10,14 @@ backed by `io.github.mobilebytelabs:cmp-deep-link`.
 
 ## Dependencies
 
-Kotlin runtime artifact:
+[![Maven Central](https://img.shields.io/maven-central/v/cn.enaium.tri/tri-plugin-deep-linking?label=Maven%20Central)](https://central.sonatype.com/artifact/cn.enaium.tri/tri-plugin-deep-linking)
+[![npm](https://img.shields.io/npm/v/@enaium/tri-plugin-deep-linking?label=npm)](https://www.npmjs.com/package/@enaium/tri-plugin-deep-linking)
+
+Kotlin runtime artifact (replace `<version>` with the badge version):
 
 ```kotlin
 commonMain.dependencies {
-    implementation("cn.enaium.tri:tri-plugin-deep-linking:0.1.0")
+    implementation("cn.enaium.tri:tri-plugin-deep-linking:<version>")
 }
 ```
 
@@ -23,6 +26,22 @@ npm client:
 ```bash
 npm install @enaium/tri-plugin-deep-linking
 ```
+
+## Supported platforms
+
+| Platform | Architecture | Supported |
+| --- | --- | --- |
+| JVM desktop (Windows/macOS/Linux) | JVM 25 | ✅ |
+| Android | ABI selected by the app | ✅ |
+| iOS device | arm64 | ✅ |
+| iOS simulator | arm64 | ✅ |
+| macOS | arm64 | ✅ |
+| macOS | x64 | ✅ |
+| Linux | x64 | ✅ |
+| Linux | arm64 | ✅ |
+| Windows native | x64 | ✅ |
+
+Android requires minSdk 24. iOS supports arm64 devices and arm64 simulators only.
 
 ## Install in the runtime
 

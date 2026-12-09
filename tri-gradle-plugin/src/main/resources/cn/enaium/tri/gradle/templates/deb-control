@@ -1,0 +1,8 @@
+Package: {{package}}
+Version: {{version}}
+Architecture: {{arch}}
+Maintainer: {{maintainer}}
+Section: utils
+Priority: optional
+Depends: libcrypt1
+Description: {{description}}

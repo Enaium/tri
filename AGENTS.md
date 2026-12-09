@@ -130,36 +130,37 @@ an asset catalog. The Gradle plugin must not fake them at runtime.
 
 Official plugin artifacts are `cn.enaium.tri:tri-plugin-fs`,
 `cn.enaium.tri:tri-plugin-clipboard`, `cn.enaium.tri:tri-plugin-deep-linking`,
-`cn.enaium.tri:tri-plugin-opener`, and `cn.enaium.tri:tri-plugin-notification`. The plugin-packaging
-plugin is declared once as `tri-plugin` in the root `libs.versions.toml`, so plugin modules use
-`alias(libs.plugins.tri.plugin)`.
+`cn.enaium.tri:tri-plugin-opener`, and `cn.enaium.tri:tri-plugin-notification`. The Tri Gradle plugin
+is declared once as `tri` in the root `libs.versions.toml`, so plugin modules use
+`alias(libs.plugins.tri)`.
 
 The root build includes `examples` as a composite build. Examples keep their own settings and
 plugin/dependency catalog so that the framework and example builds remain independent.
 
 ### Plugins
 
-Plugin projects apply the plugin-packaging plugin shipped by `tri-gradle-plugin`:
+Plugin projects apply the Tri Gradle plugin shipped by `tri-gradle-plugin`, which also registers npm packaging tasks:
 
 ```kotlin
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.tri.plugin)
+    alias(libs.plugins.tri)
 }
 ```
 
-It registers `syncPluginSchema`, `generatePluginNpm`, `npmInstall`, `npmBuild`, `npmPackage`, and
-`publishNpm`;
-plugin projects no longer repeat the npm task blocks. Defaults expect a `npm/` package next to the
-project and the JVM KSP schema at
-`build/generated/ksp/jvm/jvmMain/resources/META-INF/tri/schema.json`. Override `npmDirectory`,
-`kspSchema`, or `npmExecutable` through the `triPluginNpm { }` extension when a plugin uses a
-different layout. The root `buildSrc` loads this plugin from
-`tri-gradle-plugin/src/npmPlugin/kotlin` so local builds do not need a Maven bootstrap; the
+It registers `generatePluginNpm`, `npmInstall`, `npmBuild`, `npmPackage`, and `publishNpm`;
+plugin projects no longer repeat the npm task blocks. `generatePluginNpm` writes the complete
+package under `build/tri/npm`, including `package.json`, `tsconfig.json`, `src/index.ts`,
+`src/generated.ts`, and a temporary `schema.json`. The package README is copied from the plugin
+module's root `README.md`. Defaults expect the JVM KSP schema at
+`build/generated/ksp/jvm/jvmMain/resources/META-INF/tri/schema.json`. Configure the public npm
+identity with `tri { npm { packageName.set(...); description.set(...); repositoryUrl.set(...) } }`;
+`packageName` is required. Override `npmDirectory`, `readmeFile`, `kspSchema`, or `npmExecutable`
+when a plugin uses a different layout. The root `buildSrc` loads this plugin from
+`tri-gradle-plugin/src/main/kotlin` so local builds do not need a Maven bootstrap; the
 published `tri-gradle-plugin` contains the same plugin descriptor. TypeScript generation is a
-Kotlin Gradle task; it reads the KSP schema and package metadata and rejects a `package.json`
-version mismatch.
+Kotlin Gradle task; it reads the KSP schema and the Gradle project version.
 
 `publishNpm` mirrors the sdl-kmp publishing setup: it reads `npm.publish.key` from
 `~/.gradle/gradle.properties` or `-Pnpm.publish.key=...`, writes an `.npmrc` that expands
@@ -310,33 +311,35 @@ Each plugin has an independent npm client package:
 | Package | npm package | Source |
 | --- | --- | --- |
 | Built-in API | `@enaium/tri-api` | `api/npm` |
-| fs | `@enaium/tri-plugin-fs` | `plugins/fs/npm` |
-| clipboard | `@enaium/tri-plugin-clipboard` | `plugins/clipboard/npm` |
-| deep-linking | `@enaium/tri-plugin-deep-linking` | `plugins/deep-linking/npm` |
-| opener | `@enaium/tri-plugin-opener` | `plugins/opener/npm` |
-| notification | `@enaium/tri-plugin-notification` | `plugins/notification/npm` |
+| fs | `@enaium/tri-plugin-fs` | `plugins/fs/README.md` |
+| clipboard | `@enaium/tri-plugin-clipboard` | `plugins/clipboard/README.md` |
+| deep-linking | `@enaium/tri-plugin-deep-linking` | `plugins/deep-linking/README.md` |
+| opener | `@enaium/tri-plugin-opener` | `plugins/opener/README.md` |
+| notification | `@enaium/tri-plugin-notification` | `plugins/notification/README.md` |
 
 Built-in APIs use `@enaium/tri-api` and import subpaths such as `@enaium/tri-api/menu` and `@enaium/tri-api/event`. `TriEvent` covers core `tri:insets`, `tri:menu`, and desktop window lifecycle events. Plugin-specific events stay in their plugin packages. The menu package talks to
 the reserved desktop RPC methods `menu.set` and `menu.clear` and merges root command items into an
 `Application` native submenu. Build it with `npm run build` in `api/npm`.
 
-Each plugin npm package contains `schema.json` produced from the plugin's `@TriApi` interface, plus
-checked-in TypeScript interfaces and RPC clients under `src/generated.ts`. Regenerate both from
-the Gradle task or from the npm package itself:
+Each plugin npm package is generated under `build/tri/npm`. It contains a temporary
+`schema.json`, `package.json`, `tsconfig.json`, `src/index.ts`, and the generated TypeScript
+interfaces and RPC clients under `src/generated.ts`. The README is copied from the plugin module
+root. Regenerate the package with:
 
 ```bash
 ./gradlew :plugins:fs:generatePluginNpm :plugins:clipboard:generatePluginNpm \
     :plugins:deep-linking:generatePluginNpm :plugins:opener:generatePluginNpm \
     :plugins:notification:generatePluginNpm
 for plugin in fs clipboard deep-linking opener notification; do
-  (cd "plugins/$plugin/npm" && npm run check)
+  (cd "plugins/$plugin/build/tri/npm" && npm run check)
 done
 ```
 
-The `cn.enaium.tri.plugin` plugin's `generatePluginNpm` first copies the JVM KSP schema to
-`npm/schema.json`, then generates `src/generated.ts` with `TriPluginTypeScriptGenerator` from
-`tri-codegen`. `npmBuild` compiles the package to `dist`, `npmPackage` runs `npm pack` after that
-build, and `publishNpm` publishes the built package. Maven publication remains independent.
+The `cn.enaium.tri` plugin's `generatePluginNpm` generates the full package from the JVM KSP
+schema and the module README, then writes `src/generated.ts` with
+`TriPluginTypeScriptGenerator` from `tri-codegen`. `npmBuild` compiles the package to `dist`,
+`npmPackage` runs `npm pack` after that build, and `publishNpm` publishes the built package. Maven
+publication remains independent.
 
 `npm run build` emits `dist/index.js` and `dist/index.d.ts` for publishing. The generated packages
 export named functions that call the global `tri` runtime attached by Tri:

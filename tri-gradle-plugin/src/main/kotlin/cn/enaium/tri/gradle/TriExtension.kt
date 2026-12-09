@@ -24,11 +24,6 @@ package cn.enaium.tri.gradle
 
 import org.gradle.api.Action
 import org.gradle.api.model.ObjectFactory
-import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.RegularFileProperty
-import org.gradle.api.provider.ListProperty
-import org.gradle.api.provider.Property
-import javax.inject.Inject
 
 /** Root `tri { }` extension. */
 public open class TriExtension(objects: ObjectFactory) {
@@ -38,12 +33,19 @@ public open class TriExtension(objects: ObjectFactory) {
     public val packaging: TriPackagingExtension =
         objects.newInstance(TriPackagingExtension::class.java)
 
+    public val npm: TriNpmExtension =
+        objects.newInstance(TriNpmExtension::class.java)
+
     public fun frontend(action: Action<TriFrontendExtension>) {
         action.execute(frontend)
     }
 
     public fun packaging(action: Action<TriPackagingExtension>) {
         action.execute(packaging)
+    }
+
+    public fun npm(action: Action<TriNpmExtension>) {
+        action.execute(npm)
     }
 
     /**
@@ -58,37 +60,4 @@ public open class TriExtension(objects: ObjectFactory) {
     public fun generateTypesFrom(projectPath: String) {
         generateTypesFromProject = projectPath
     }
-}
-
-/**
- * Frontend build configuration.
- *
- * Defaults target the layout described in the Tri documentation:
- * `src/commonMain/vue` for the frontend project and `src/commonMain/resources` for its build
- * output, which is then embedded by the `cn.enaium.embedresource` plugin.
- */
-public abstract class TriFrontendExtension @Inject constructor() {
-    /** Directory containing `package.json`. */
-    public abstract val directory: DirectoryProperty
-
-    /** Vite/Webpack output directory. */
-    public abstract val distDirectory: DirectoryProperty
-
-    /** Generated TypeScript client imported by the frontend. */
-    public abstract val typescriptFile: RegularFileProperty
-
-    /** One of `npm`, `pnpm`, `yarn`, `bun`. Selects the default executable and arguments. */
-    public abstract val packageManager: Property<String>
-
-    /** Overrides the package manager executable (for example `npm.cmd` on Windows). */
-    public abstract val executable: Property<String>
-
-    /** Runs the install command before the build command. */
-    public abstract val installDependencies: Property<Boolean>
-
-    /** Arguments passed to the package manager for the install step. */
-    public abstract val installArguments: ListProperty<String>
-
-    /** Arguments passed to the package manager for the build step. */
-    public abstract val buildArguments: ListProperty<String>
 }

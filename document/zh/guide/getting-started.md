@@ -56,7 +56,7 @@ dependencyResolutionManagement {
 
 ## Gradle 插件
 
-当前框架版本为 `0.1.0`。Gradle 插件独立版本化，当前版本为 `0.1.0`。直接声明插件和版本，不需要先建立 version catalog：
+当前框架版本为 `0.1.0`。Gradle 插件独立版本化，请使用其徽标中的最新版本。直接声明插件和版本，不需要先建立 version catalog：
 
 ```kotlin
 plugins {
@@ -65,18 +65,17 @@ plugins {
     id("com.google.devtools.ksp") version "2.3.15"
     id("com.android.kotlin.multiplatform.library") version "9.5.3"
     id("cn.enaium.embedresource") version "1.1.1"
-    id("cn.enaium.tri") version "0.1.0"
+    id("cn.enaium.tri") version "<version>"
 }
 ```
 
 `cn.enaium.tri` 是 Tri Gradle 插件，Maven 坐标为
-`cn.enaium.tri:tri-gradle-plugin:0.1.0`；Gradle 通过 plugin marker 和 Maven Central 解析。
+`cn.enaium.tri:tri-gradle-plugin:<version>`；Gradle 通过 plugin marker 和 Maven Central 解析。
 相关插件如下：
 
 | 插件 ID | Maven 坐标 | 用途 |
 | --- | --- | --- |
-| `cn.enaium.tri` | `cn.enaium.tri:tri-gradle-plugin:0.1.0` | 前端构建、TypeScript 生成、资源嵌入和打包任务 |
-| `cn.enaium.tri.plugin` | `cn.enaium.tri:tri-gradle-plugin:0.1.0` | Tri 插件项目的 npm 打包 |
+| `cn.enaium.tri` | `cn.enaium.tri:tri-gradle-plugin:<version>` | 前端构建、TypeScript 生成、资源嵌入和打包任务 |
 | `cn.enaium.embedresource` | `cn.enaium:embed-resource-gradle-plugin:1.1.1` | 将前端资源嵌入 Kotlin 代码 |
 | `com.google.devtools.ksp` | `com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15` | 生成 Tri 适配器与 schema |
 | `com.android.kotlin.multiplatform.library` | `com.android.tools.build:gradle:9.5.3` | Android KMP 目标 |
@@ -146,7 +145,7 @@ App 模块应用 Tri 插件，负责前端、嵌入资源与平台实现：
 ```kotlin
 plugins {
     id("cn.enaium.embedresource") version "1.1.1"
-    id("cn.enaium.tri") version "0.1.0"
+    id("cn.enaium.tri") version "<version>"
 }
 ```
 

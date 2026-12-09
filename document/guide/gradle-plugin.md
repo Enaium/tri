@@ -6,16 +6,24 @@ description: Frontend builds, TypeScript generation, and plugin packaging tasks.
 # Gradle Plugin
 
 The `cn.enaium.tri` plugin coordinates frontend builds, TypeScript generation, resource
-embedding, and desktop packaging. The plugin is available from Maven Central under the coordinate
-`cn.enaium.tri:tri-gradle-plugin:0.1.0`. It is versioned independently from the framework runtime.
+embedding, desktop packaging, and plugin npm packaging. It is available from Maven Central and is
+versioned independently from the framework runtime.
+
+## Dependencies
+
+[![Maven Central](https://img.shields.io/maven-central/v/cn.enaium.tri/tri-gradle-plugin?label=Maven%20Central)](https://central.sonatype.com/artifact/cn.enaium.tri/tri-gradle-plugin)
+
+Gradle plugin ID: `cn.enaium.tri`
+
+Maven artifact: `cn.enaium.tri:tri-gradle-plugin:<version>`
+
+Replace `<version>` with the latest version shown by the badges.
 
 ## Apply the plugin
 
-Apply the plugin with an explicit version:
-
 ```kotlin
 plugins {
-    id("cn.enaium.tri") version "0.1.0"
+    id("cn.enaium.tri") version "<version>"
 }
 ```
 
@@ -109,16 +117,32 @@ target.
 
 ## Plugin packaging
 
-The companion packaging plugin is shipped by the same Maven artifact,
-`cn.enaium.tri:tri-gradle-plugin:0.1.0`, with the plugin id `cn.enaium.tri.plugin`:
+The same `cn.enaium.tri` plugin registers the npm packaging tasks. Configure them through the main
+`tri` extension:
 
 ```kotlin
-plugins {
-    id("cn.enaium.tri.plugin") version "0.1.0"
+tri {
+    npm {
+        // Required: the public npm package name for your plugin.
+        packageName.set("@your-scope/your-tri-plugin")
+        description.set("TypeScript client for your Tri plugin")
+
+        // Optional; omit to publish without repository metadata.
+        repositoryUrl.set("https://github.com/you/your-tri-plugin.git")
+
+        // Defaults shown for reference.
+        readmeFile.set(layout.projectDirectory.file("README.md"))
+        // npmDirectory.set(layout.buildDirectory.dir("tri/npm"))
+        // kspSchema.set(layout.buildDirectory.file("..."))
+        // npmExecutable.set("npm")
+    }
 }
 ```
 
-It provides `syncPluginSchema`, `generatePluginNpm`, `npmBuild`, `npmPackage`, and `publishNpm`.
+`generatePluginNpm` writes the complete npm package to `build/tri/npm`: `package.json`,
+`tsconfig.json`, `src/index.ts`, generated `src/generated.ts`, a temporary `schema.json`, and the
+README copied from the plugin module's `README.md`. It provides `generatePluginNpm`, `npmInstall`,
+`npmBuild`, `npmPackage`, and `publishNpm`.
 `publishNpm` reads `npm.publish.key` from `~/.gradle/gradle.properties` or
 `-Pnpm.publish.key=...` and publishes with `npm publish --access public --tag latest`. Official plugin versions and the Gradle plugin version
 are independent from the framework version.

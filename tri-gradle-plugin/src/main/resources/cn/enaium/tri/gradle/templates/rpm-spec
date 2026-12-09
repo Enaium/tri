@@ -1,0 +1,20 @@
+Name: {{name}}
+Version: {{version}}
+Release: 1
+Summary: {{summary}}
+License: MIT
+BuildArch: {{arch}}
+AutoReqProv: no
+Requires: libcrypt.so.1()(64bit)
+%description
+{{description}}
+%install
+mkdir -p %{buildroot}
+cp -a "{{root}}/." %{buildroot}/
+%files
+/usr/bin/{{name}}
+/usr/share/applications/{{name}}.desktop{{iconLine}}
+%post
+{{postScript}}
+%postun
+{{postScript}}

@@ -9,11 +9,14 @@ The `clipboard` plugin exposes plain-text access to the system clipboard.
 
 ## Dependencies
 
-Kotlin runtime artifact:
+[![Maven Central](https://img.shields.io/maven-central/v/cn.enaium.tri/tri-plugin-clipboard?label=Maven%20Central)](https://central.sonatype.com/artifact/cn.enaium.tri/tri-plugin-clipboard)
+[![npm](https://img.shields.io/npm/v/@enaium/tri-plugin-clipboard?label=npm)](https://www.npmjs.com/package/@enaium/tri-plugin-clipboard)
+
+Kotlin runtime artifact (replace `<version>` with the badge version):
 
 ```kotlin
 commonMain.dependencies {
-    implementation("cn.enaium.tri:tri-plugin-clipboard:0.1.0")
+    implementation("cn.enaium.tri:tri-plugin-clipboard:<version>")
 }
 ```
 
@@ -22,6 +25,22 @@ npm client:
 ```bash
 npm install @enaium/tri-plugin-clipboard
 ```
+
+## Supported platforms
+
+| Platform | Architecture | Supported |
+| --- | --- | --- |
+| JVM desktop (Windows/macOS/Linux) | JVM 25 | ✅ |
+| Android | ABI selected by the app | ✅ |
+| iOS device | arm64 | ✅ |
+| iOS simulator | arm64 | ✅ |
+| macOS | arm64 | ✅ |
+| macOS | x64 | ✅ |
+| Linux | x64 | ✅ |
+| Linux | arm64 | ✅ |
+| Windows native | x64 | ✅ |
+
+Android requires minSdk 24. iOS supports arm64 devices and arm64 simulators only.
 
 ## Install in the runtime
 
@@ -48,6 +67,3 @@ console.log(await hasText());
 | `readText()` | current text, or `null` |
 | `writeText(text)` | writes the text |
 | `hasText()` | whether text is available |
-
-The plugin targets JVM, Android, macOS arm64, Linux x64/arm64, MinGW x64, and
-iOS device/simulator targets. Linux clipboard access requires `xclip` or `xsel`.

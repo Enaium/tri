@@ -49,7 +49,20 @@ private val NATIVE_TARGETS = listOf(
     NativePackageTarget("MingwX64", "windows", "x64"),
 )
 
-internal fun Project.configureTriPackaging(packaging: TriPackagingExtension) {
+internal fun Project.configureTriPackaging(extension: TriExtension) {
+    val packaging = extension.packaging
+    packaging.appName.convention(name)
+    packaging.appId.convention(provider { "${group}.${name}".trim('.') })
+    packaging.version.convention(provider { packagingVersion(version.toString()) })
+    packaging.vendor.convention("Tri")
+    packaging.description.convention(name)
+    packaging.outputDirectory.convention(layout.buildDirectory.dir("tri/packages"))
+    afterEvaluate {
+        configurePackagingTasks(packaging)
+    }
+}
+
+private fun Project.configurePackagingTasks(packaging: TriPackagingExtension) {
     var distTask: TaskProvider<out org.gradle.api.Task>? = configureJvmPackaging(packaging)
     val nativeTasks = mutableListOf<PackageTask>()
     val host = hostOs()

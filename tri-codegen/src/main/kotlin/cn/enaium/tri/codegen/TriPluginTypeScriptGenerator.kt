@@ -58,10 +58,7 @@ public object TriPluginTypeScriptGenerator {
         require(pluginId.isNotEmpty()) {
             "cannot derive a plugin id from rpcPrefix '${api.rpcPrefix}'"
         }
-        val scopedName = "@enaium/tri-plugin-$pluginId"
-        require(packageName == "tri-plugin-$pluginId" || packageName == scopedName) {
-            "package name '$packageName' must be 'tri-plugin-$pluginId' or '$scopedName'"
-        }
+        require(packageName.isNotBlank()) { "npm package name must not be blank" }
         require(packageVersion == projectVersion) {
             "package version '$packageVersion' does not match Gradle plugin version '$projectVersion'"
         }

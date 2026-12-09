@@ -5,16 +5,24 @@ description: 前端构建、TypeScript 生成和插件打包任务。
 
 # Gradle 插件
 
-`cn.enaium.tri` 插件负责协调前端构建、TypeScript 生成、资源嵌入和桌面打包。插件发布在
-Maven Central，坐标为 `cn.enaium.tri:tri-gradle-plugin:0.1.0`。它独立于框架运行时版本。
+`cn.enaium.tri` 插件负责协调前端构建、TypeScript 生成、资源嵌入、桌面打包和插件 npm
+打包。插件发布在 Maven Central，并独立于框架运行时版本。
+
+## 依赖
+
+[![Maven Central](https://img.shields.io/maven-central/v/cn.enaium.tri/tri-gradle-plugin?label=Maven%20Central)](https://central.sonatype.com/artifact/cn.enaium.tri/tri-gradle-plugin)
+
+Gradle 插件 ID：`cn.enaium.tri`
+
+Maven 坐标：`cn.enaium.tri:tri-gradle-plugin:<version>`
+
+将 `<version>` 替换为徽标中的最新版本。
 
 ## 应用插件
 
-显式声明插件和版本：
-
 ```kotlin
 plugins {
-    id("cn.enaium.tri") version "0.1.0"
+    id("cn.enaium.tri") version "<version>"
 }
 ```
 
@@ -107,15 +115,30 @@ target 的 `jvmJar` 和 `jvmRuntimeClasspath` 构建等价的分发包。
 
 ## 插件打包
 
-伴随打包插件使用同一个 Maven 发布物 `cn.enaium.tri:tri-gradle-plugin:0.1.0`，插件 ID 为
-`cn.enaium.tri.plugin`：
+同一个 `cn.enaium.tri` 插件也注册 npm 打包任务，通过主扩展配置：
 
 ```kotlin
-plugins {
-    id("cn.enaium.tri.plugin") version "0.1.0"
+tri {
+    npm {
+        // 必填：你发布到 npm 的公开包名。
+        packageName.set("@your-scope/your-tri-plugin")
+        description.set("TypeScript client for your Tri plugin")
+
+        // 可选；不配置时 package.json 不包含 repository 字段。
+        repositoryUrl.set("https://github.com/you/your-tri-plugin.git")
+
+        // 以下为默认值示例。
+        readmeFile.set(layout.projectDirectory.file("README.md"))
+        // npmDirectory.set(layout.buildDirectory.dir("tri/npm"))
+        // kspSchema.set(layout.buildDirectory.file("..."))
+        // npmExecutable.set("npm")
+    }
 }
 ```
 
-它提供 `syncPluginSchema`、`generatePluginNpm`、`npmBuild`、`npmPackage` 和 `publishNpm`。
+`generatePluginNpm` 会把完整的 npm 包生成到 `build/tri/npm`，包括 `package.json`、
+`tsconfig.json`、`src/index.ts`、生成的 `src/generated.ts`、临时 `schema.json`，以及从插件模块
+根目录 `README.md` 复制的 README。它提供 `generatePluginNpm`、`npmInstall`、`npmBuild`、
+`npmPackage` 和 `publishNpm`。
 `publishNpm` 从 `~/.gradle/gradle.properties` 或 `-Pnpm.publish.key=...` 读取 token，并执行
 `npm publish --access public --tag latest`。官方插件版本和 Gradle 插件版本均独立于框架版本。

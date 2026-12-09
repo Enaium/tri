@@ -354,24 +354,19 @@ public abstract class TriMacPackageTask : TriNativePackageTask() {
         if (temporary) source.delete()
     }
 
-    private fun infoPlist(iconName: String?): String = buildString {
-        appendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
-        appendLine("<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">")
-        appendLine("<plist version=\"1.0\"><dict>")
-        appendLine("  <key>CFBundleDevelopmentRegion</key><string>en</string>")
-        appendLine("  <key>CFBundleExecutable</key><string>${xmlEscape(appName.get())}</string>")
-        appendLine("  <key>CFBundleIdentifier</key><string>${xmlEscape(appId.get())}</string>")
-        appendLine("  <key>CFBundleName</key><string>${xmlEscape(appName.get())}</string>")
-        appendLine("  <key>CFBundleDisplayName</key><string>${xmlEscape(appName.get())}</string>")
-        appendLine("  <key>CFBundlePackageType</key><string>APPL</string>")
-        appendLine("  <key>CFBundleShortVersionString</key><string>${xmlEscape(versionValue())}</string>")
-        appendLine("  <key>CFBundleVersion</key><string>${xmlEscape(versionValue())}</string>")
-        appendLine("  <key>LSMinimumSystemVersion</key><string>11.0</string>")
-        appendLine("  <key>NSHighResolutionCapable</key><true/>")
-        if (iconName != null) {
-            appendLine("  <key>CFBundleIconFile</key><string>$iconName</string>")
-        }
-        appendLine("</dict></plist>")
+    private fun infoPlist(iconName: String?): String {
+        val iconEntry = iconName
+            ?.let { "\n  <key>CFBundleIconFile</key><string>${xmlEscape(it)}</string>" }
+            .orEmpty()
+        return Template.render(
+            "macos-info.plist",
+            mapOf(
+                "appName" to xmlEscape(appName.get()),
+                "appId" to xmlEscape(appId.get()),
+                "version" to xmlEscape(versionValue()),
+                "iconEntry" to iconEntry,
+            ),
+        )
     }
 
     private fun packageDmg(work: File, bundle: File) {
@@ -447,24 +442,22 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
         val bin = copy(executableFile(), root.resolve("usr/bin/$name"), executable = true)
         val desktop = write(
             root.resolve("usr/share/applications/$name.desktop"),
-            desktopEntry(name, exec, icon),
+            desktopEntry(exec, icon),
         )
         copyIcon(root, name)
         check(bin.isFile && desktop.isFile)
     }
 
-    private fun desktopEntry(name: String, exec: String, icon: String?): String = buildString {
-        appendLine("[Desktop Entry]")
-        appendLine("Version=1.0")
-        appendLine("Type=Application")
-        appendLine("Name=${appName.get()}")
-        appendLine("Comment=${packageDescription.get()}")
-        appendLine("Exec=$exec")
-        appendLine("Terminal=false")
-        appendLine("Categories=Utility;")
-        appendLine("StartupNotify=true")
-        if (icon != null) appendLine("Icon=$icon")
-    }
+    private fun desktopEntry(exec: String, icon: String?): String =
+        Template.render(
+            "linux.desktop",
+            mapOf(
+                "name" to appName.get(),
+                "comment" to packageDescription.get(),
+                "exec" to exec,
+                "iconLine" to (icon?.let { "\nIcon=$it" } ?: ""),
+            ),
+        )
 
     private fun iconInstallPath(name: String): String? {
         val source = iconFile() ?: return null
@@ -483,16 +476,16 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
         val name = packageNameValue()
         write(
             root.resolve("DEBIAN/control"),
-            """
-            Package: $name
-            Version: ${debVersion(versionValue())}
-            Architecture: ${linuxArch(targetArch.get())}
-            Maintainer: ${vendor.get().ifBlank { "Unknown" }}
-            Section: utils
-            Priority: optional
-            Depends: libcrypt1
-            Description: ${packageDescription.get().ifBlank { appName.get() }}
-            """.trimIndent() + "\n",
+            Template.render(
+                "deb-control",
+                mapOf(
+                    "package" to name,
+                    "version" to debVersion(versionValue()),
+                    "arch" to linuxArch(targetArch.get()),
+                    "maintainer" to vendor.get().ifBlank { "Unknown" },
+                    "description" to packageDescription.get().ifBlank { appName.get() },
+                ),
+            ),
         )
         write(root.resolve("DEBIAN/postinst"), desktopCacheScript()).setExecutable(true, false)
         write(root.resolve("DEBIAN/postrm"), desktopCacheScript()).setExecutable(true, false)
@@ -528,42 +521,23 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
             val directory = if (it.extension.lowercase() == "svg") "scalable" else "512x512"
             "/usr/share/icons/hicolor/$directory/apps/$name.${it.extension.lowercase()}"
         }
-        return buildString {
-            appendLine("Name: $name")
-            appendLine("Version: ${rpmVersion(versionValue())}")
-            appendLine("Release: 1")
-            appendLine("Summary: ${packageDescription.get().ifBlank { appName.get() }}")
-            appendLine("License: MIT")
-            appendLine("BuildArch: ${rpmArch(targetArch.get())}")
-            appendLine("AutoReqProv: no")
-            appendLine("Requires: libcrypt.so.1()(64bit)")
-            appendLine("%description")
-            appendLine(packageDescription.get().ifBlank { appName.get() })
-            appendLine("%install")
-            appendLine("mkdir -p %{buildroot}")
-            appendLine("cp -a \"${root.absolutePath}/.\" %{buildroot}/")
-            appendLine("%files")
-            appendLine("/usr/bin/$name")
-            appendLine("/usr/share/applications/$name.desktop")
-            if (iconPath != null) appendLine(iconPath)
-            appendLine("%post")
-            append(desktopCacheScript().removePrefix("#!/bin/sh\n"))
-            appendLine("%postun")
-            append(desktopCacheScript().removePrefix("#!/bin/sh\n"))
-        }
+        return Template.render(
+            "rpm-spec",
+            mapOf(
+                "name" to name,
+                "version" to rpmVersion(versionValue()),
+                "summary" to packageDescription.get().ifBlank { appName.get() },
+                "arch" to rpmArch(targetArch.get()),
+                "description" to packageDescription.get().ifBlank { appName.get() },
+                "root" to root.absolutePath,
+                "iconLine" to (iconPath?.let { "\n$it" } ?: ""),
+                "postScript" to desktopCacheScript().removePrefix("#!/bin/sh\n").trimEnd(),
+            ),
+        )
     }
 
     /** Refreshes desktop and icon caches after package installation or removal. */
-    private fun desktopCacheScript(): String = """
-        #!/bin/sh
-        if command -v gtk-update-icon-cache >/dev/null 2>&1; then
-            gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
-        fi
-        if command -v update-desktop-database >/dev/null 2>&1; then
-            update-desktop-database -q /usr/share/applications || true
-        fi
-        exit 0
-    """.trimIndent() + "\n"
+    private fun desktopCacheScript(): String = Template.load("desktop-cache.sh")
 
     private fun packageAppImage(work: File, root: File) {
         check(iconFile() != null) {
@@ -579,11 +553,7 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
         writeAppImageIcon(appDir, name)
         write(
             appDir.resolve("AppRun"),
-            """
-            #!/bin/sh
-            HERE="${'$'}(dirname "${'$'}(readlink -f "${'$'}0")")"
-            exec "${'$'}HERE/usr/bin/$name" "${'$'}@"
-            """.trimIndent() + "\n",
+            Template.render("appimage-apprun.sh", mapOf("name" to name)),
         ).setExecutable(true, false)
         check(desktop.isFile)
         val target = output()
@@ -607,36 +577,24 @@ public abstract class TriLinuxPackageTask : TriNativePackageTask() {
     private fun packageFlatpak(work: File, root: File) {
         val name = packageNameValue()
         val icon = iconFile()
-        val manifest = buildString {
-            appendLine("{")
-            appendLine("  \"app-id\": \"${jsonEscape(appId.get())}\",")
-            appendLine("  \"runtime\": \"org.freedesktop.Platform\",")
-            appendLine("  \"runtime-version\": \"24.08\",")
-            appendLine("  \"sdk\": \"org.freedesktop.Sdk\",")
-            appendLine("  \"command\": \"$name\",")
-            appendLine("  \"finish-args\": [\"--share=network\", \"--socket=wayland\", \"--socket=x11\", \"--device=dri\"],")
-            appendLine("  \"modules\": [{")
-            appendLine("    \"name\": \"$name\",")
-            appendLine("    \"buildsystem\": \"simple\",")
-            appendLine("    \"sources\": [{\"type\": \"dir\", \"path\": \"root\"}],")
-            val commands = buildList {
-                add("install -Dm755 usr/bin/$name /app/bin/$name")
-                add("install -Dm644 usr/share/applications/$name.desktop /app/share/applications/$name.desktop")
-                if (icon != null) {
-                    val directory = if (icon.extension.lowercase() == "svg") "scalable" else "512x512"
-                    add("install -Dm644 usr/share/icons/hicolor/$directory/apps/$name.${icon.extension.lowercase()} /app/share/icons/hicolor/$directory/apps/$name.${icon.extension.lowercase()}")
-                }
+        val commands = buildList {
+            add("install -Dm755 usr/bin/$name /app/bin/$name")
+            add("install -Dm644 usr/share/applications/$name.desktop /app/share/applications/$name.desktop")
+            if (icon != null) {
+                val directory = if (icon.extension.lowercase() == "svg") "scalable" else "512x512"
+                add("install -Dm644 usr/share/icons/hicolor/$directory/apps/$name.${icon.extension.lowercase()} /app/share/icons/hicolor/$directory/apps/$name.${icon.extension.lowercase()}")
             }
-            appendLine("    \"build-commands\": [")
-            commands.forEachIndexed { index, command ->
-                append("      \"${jsonEscape(command)}\"")
-                if (index != commands.lastIndex) append(',')
-                appendLine()
-            }
-            appendLine("    ]")
-            appendLine("  }]")
-            appendLine("}")
         }
+        val manifest = Template.render(
+            "flatpak.json",
+            mapOf(
+                "appId" to jsonEscape(appId.get()),
+                "name" to name,
+                "buildCommands" to commands.joinToString(",\n") {
+                    "      \"${jsonEscape(it)}\""
+                },
+            ),
+        )
         val manifestFile = write(work.resolve("$name.json"), manifest)
         val repo = work.resolve("repo")
         run(
@@ -719,34 +677,20 @@ public abstract class TriWindowsPackageTask : TriNativePackageTask() {
 
     private fun wixSource(binary: File, icon: File?): String {
         val upgradeCode = UUID.nameUUIDFromBytes(appId.get().toByteArray()).toString().uppercase()
-        return buildString {
-            appendLine("<?xml version=\"1.0\" encoding=\"UTF-8\"?>")
-            appendLine("<Wix xmlns=\"http://schemas.microsoft.com/wix/2006/wi\">")
-            appendLine("  <Product Id=\"*\" Name=\"${xmlEscape(appName.get())}\" Language=\"1033\" Version=\"${msiVersion(versionValue())}\" Manufacturer=\"${xmlEscape(vendor.get())}\" UpgradeCode=\"$upgradeCode\">")
-            appendLine("    <Package InstallerVersion=\"500\" Compressed=\"yes\" InstallScope=\"perMachine\" Platform=\"x64\" />")
-            appendLine("    <MajorUpgrade DowngradeErrorMessage=\"A newer version is already installed.\" />")
-            appendLine("    <MediaTemplate EmbedCab=\"yes\" />")
-            if (icon != null) {
-                appendLine("    <Icon Id=\"AppIcon\" SourceFile=\"${xmlEscape(icon.absolutePath)}\" />")
-                appendLine("    <Property Id=\"ARPPRODUCTICON\" Value=\"AppIcon\" />")
-            }
-            appendLine("    <Directory Id=\"TARGETDIR\" Name=\"SourceDir\">")
-            appendLine("      <Directory Id=\"ProgramFiles64Folder\">")
-            appendLine("        <Directory Id=\"INSTALLDIR\" Name=\"${xmlEscape(appName.get())}\">")
-            appendLine("          <Component Id=\"MainExecutable\" Guid=\"*\">")
-            appendLine("            <File Id=\"MainExe\" Source=\"${xmlEscape(binary.absolutePath)}\" KeyPath=\"yes\">")
-            appendLine("              <Shortcut Id=\"StartMenuShortcut\" Directory=\"ProgramMenuFolder\" Name=\"${xmlEscape(appName.get())}\" WorkingDirectory=\"INSTALLDIR\" Advertise=\"yes\" />")
-            appendLine("            </File>")
-            appendLine("          </Component>")
-            appendLine("        </Directory>")
-            appendLine("      </Directory>")
-            appendLine("      <Directory Id=\"ProgramMenuFolder\" />")
-            appendLine("    </Directory>")
-            appendLine("    <Feature Id=\"MainFeature\" Title=\"${xmlEscape(appName.get())}\" Level=\"1\">")
-            appendLine("      <ComponentRef Id=\"MainExecutable\" />")
-            appendLine("    </Feature>")
-            appendLine("  </Product>")
-            appendLine("</Wix>")
-        }
+        val iconBlock = icon?.let {
+            "\n    <Icon Id=\"AppIcon\" SourceFile=\"${xmlEscape(it.absolutePath)}\" />" +
+                "\n    <Property Id=\"ARPPRODUCTICON\" Value=\"AppIcon\" />"
+        }.orEmpty()
+        return Template.render(
+            "wix.wxs",
+            mapOf(
+                "appName" to xmlEscape(appName.get()),
+                "version" to msiVersion(versionValue()),
+                "vendor" to xmlEscape(vendor.get()),
+                "upgradeCode" to upgradeCode,
+                "iconBlock" to iconBlock,
+                "binary" to xmlEscape(binary.absolutePath),
+            ),
+        )
     }
 }

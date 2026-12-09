@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     `java-gradle-plugin`
     alias(libs.plugins.vanniktech.maven.publish)
+    alias(libs.plugins.plugin.publish)
 }
 
 // The Gradle plugin ships independently of the framework runtime so packaging and build-plugin
@@ -12,9 +13,6 @@ kotlin {
     jvmToolchain(25)
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
-    }
-    sourceSets.main {
-        kotlin.srcDir("src/npmPlugin/kotlin")
     }
 }
 
@@ -32,18 +30,15 @@ tasks.processResources {
 }
 
 gradlePlugin {
+    website = "https://github.com/Enaium/tri"
+    vcsUrl = "https://github.com/Enaium/tri.git"
     plugins {
         create("tri") {
             id = "cn.enaium.tri"
             implementationClass = "cn.enaium.tri.gradle.TriPlugin"
             displayName = "Tri Gradle Plugin"
             description = "Builds the Tri frontend, generates TypeScript bindings and embeds web resources."
-        }
-        create("triPluginNpm") {
-            id = "cn.enaium.tri.plugin"
-            implementationClass = "cn.enaium.tri.gradle.TriPluginNpmPlugin"
-            displayName = "Tri Plugin Packaging"
-            description = "Copies Tri plugin KSP schemas and generates, builds and packs npm clients."
+            tags = listOf("kotlin", "multiplatform", "webview", "desktop", "tauri")
         }
     }
 }

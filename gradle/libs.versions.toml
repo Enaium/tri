@@ -8,6 +8,7 @@ saucer = "1.0.0-fixed.8.2.0"
 webkit = "1.18.0"
 activity = "1.13.0"
 vanniktech = "0.37.0"
+pluginPublish = "2.2.1"
 filekit = "0.17.1"
 cmp = "3.5.43"
 geckoview = "162.0.20261204170453"
@@ -15,9 +16,9 @@ geckoview = "162.0.20261204170453"
 # framework.
 tri-gradle-plugin = "0.1.0"
 fs-plugin = "0.1.0"
-clipboard-plugin = "0.1.0"
-deep-linking-plugin = "0.1.0"
-opener-plugin = "0.1.0"
+clipboard-plugin = "0.1.1"
+deep-linking-plugin = "0.1.1"
+opener-plugin = "0.1.1"
 notification-plugin = "0.1.0"
 
 [libraries]
@@ -44,4 +45,5 @@ android-library = { id = "com.android.library", version.ref = "agp" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 vanniktech-maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "vanniktech" }
-tri-plugin = { id = "cn.enaium.tri.plugin" }
+plugin-publish = { id = "com.gradle.plugin-publish", version.ref = "pluginPublish" }
+tri = { id = "cn.enaium.tri" }

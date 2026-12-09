@@ -1,0 +1,16 @@
+{
+  "app-id": "{{appId}}",
+  "runtime": "org.freedesktop.Platform",
+  "runtime-version": "24.08",
+  "sdk": "org.freedesktop.Sdk",
+  "command": "{{name}}",
+  "finish-args": ["--share=network", "--socket=wayland", "--socket=x11", "--device=dri"],
+  "modules": [{
+    "name": "{{name}}",
+    "buildsystem": "simple",
+    "sources": [{"type": "dir", "path": "root"}],
+    "build-commands": [
+{{buildCommands}}
+    ]
+  }]
+}

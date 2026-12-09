@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name={{name}}
+Comment={{comment}}
+Exec={{exec}}
+Terminal=false
+Categories=Utility;
+StartupNotify=true{{iconLine}}

@@ -13,3 +13,6 @@ node_modules/
 *.hprof
 **/iosApp/*.xcodeproj
 **/iosApp/*.xcworkspace
+
+# Generated plugin npm packages; README.md lives at the plugin module root.
+plugins/*/npm/

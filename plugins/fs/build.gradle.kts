@@ -5,11 +5,20 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.tri.plugin)
+    alias(libs.plugins.tri)
     alias(libs.plugins.vanniktech.maven.publish)
 }
 
 version = libs.versions.fs.plugin.get()
+
+tri {
+    npm {
+        packageName.set("@enaium/tri-plugin-fs")
+        description.set("TypeScript client for the Tri fs plugin")
+        repositoryUrl.set("https://github.com/Enaium/tri.git")
+        readmeFile.set(layout.projectDirectory.file("README.md"))
+    }
+}
 
 kotlin {
     jvmToolchain(25)

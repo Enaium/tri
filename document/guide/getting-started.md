@@ -57,8 +57,8 @@ dependencyResolutionManagement {
 
 ## Gradle plugins
 
-The current framework version is `0.1.0`. The Gradle plugin is versioned independently; its
-current version is `0.1.0`. Apply the plugins explicitly; no version catalog is required:
+The current framework version is `0.1.0`. The Gradle plugin is versioned independently; use the
+latest version shown by its badge. Apply the plugins explicitly; no version catalog is required:
 
 ```kotlin
 plugins {
@@ -67,18 +67,16 @@ plugins {
     id("com.google.devtools.ksp") version "2.3.15"
     id("com.android.kotlin.multiplatform.library") version "9.5.3"
     id("cn.enaium.embedresource") version "1.1.1"
-    id("cn.enaium.tri") version "0.1.0"
+    id("cn.enaium.tri") version "<version>"
 }
 ```
 
 `cn.enaium.tri` is the Tri Gradle plugin. Its Maven artifact is
-`cn.enaium.tri:tri-gradle-plugin:0.1.0`; Gradle resolves it from the plugin marker and Maven
-Central. The other plugins are:
+`cn.enaium.tri:tri-gradle-plugin:<version>`; Gradle resolves it from the plugin marker and Maven Central. The other plugins are:
 
 | Plugin id | Coordinate | Purpose |
 | --- | --- | --- |
-| `cn.enaium.tri` | `cn.enaium.tri:tri-gradle-plugin:0.1.0` | Frontend builds, TypeScript generation, resource embedding, and packaging tasks |
-| `cn.enaium.tri.plugin` | `cn.enaium.tri:tri-gradle-plugin:0.1.0` | npm packaging for Tri plugin projects |
+| `cn.enaium.tri` | `cn.enaium.tri:tri-gradle-plugin:<version>` | Frontend builds, TypeScript generation, resource embedding, and packaging tasks |
 | `cn.enaium.embedresource` | `cn.enaium:embed-resource-gradle-plugin:1.1.1` | Embeds frontend resources into Kotlin code |
 | `com.google.devtools.ksp` | `com.google.devtools.ksp:symbol-processing-gradle-plugin:2.3.15` | Generates Tri adapters and schemas |
 | `com.android.kotlin.multiplatform.library` | `com.android.tools.build:gradle:9.5.3` | Android KMP target |
@@ -150,7 +148,7 @@ implementations:
 ```kotlin
 plugins {
     id("cn.enaium.embedresource") version "1.1.1"
-    id("cn.enaium.tri") version "0.1.0"
+    id("cn.enaium.tri") version "<version>"
 }
 ```
 
